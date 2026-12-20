@@ -102,13 +102,13 @@
     box-shadow: 0 36px 80px rgba(0, 0, 0, 0.74), 0 12px 24px rgba(0, 0, 0, 0.48);
   }
 
-  /* Outer 2.0 mm CNC Anodized Aluminum Rim */
+  /* Outer 2.0 mm CNC Anodized Aluminum Rim — proportioned cleanly around the 240x320 screen! */
   .fenix-frame {
     position: relative;
-    width: 448px;
-    height: 448px;
+    width: 404px;
+    height: 404px;
     border-radius: 9px;
-    padding: 10px;
+    padding: 9px;
     background: linear-gradient(145deg, #eaebed 0%, #c8ccd2 50%, #e1e4e8 100%);
     box-shadow: inset 0 1px 1px rgba(255,255,255,0.9), inset 0 -1px 2px rgba(0,0,0,0.16);
     display: flex;
@@ -126,7 +126,7 @@
     background: #14171b;
     padding: 3px;
     display: grid;
-    grid-template-columns: 74px 1fr 74px;
+    grid-template-columns: 64px 1fr 64px;
     gap: 3px;
     position: relative;
     overflow: hidden;
@@ -231,9 +231,19 @@
     z-index: 15;
   }
 
-  .sensor-bezel-top, .sensor-bezel-bottom {
+  /* Tight realistic bezel margins so the display & Top Bar sit right at the top! */
+  .sensor-bezel-top {
     width: 100%;
-    height: 51px;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    flex-shrink: 0;
+  }
+  .sensor-bezel-bottom {
+    width: 100%;
+    height: 36px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -351,45 +361,40 @@
     color: var(--sc-text);
   }
 
-  /* Clean 2-Line Architectural Top Info Bar (44 px) */
+  /* Ultra-Clean Single-Line Top Bar (28 px — Right at the very top!) */
   .lv-header {
-    height: 44px;
-    padding: 5px 9px 4px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
+    height: 28px;
+    padding: 0 11px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
     border-bottom: 1px solid var(--sc-hairline);
     background: var(--sc-bg);
-  }
-  .lv-hdr-row1 {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+    font-size: 11.5px;
   }
   .lv-room {
-    font-size: 12.5px;
     font-weight: 600;
     display: flex;
     align-items: center;
     gap: 5px;
-  }
-  .lv-page-chip {
-    font-size: 9.5px;
-    font-weight: 500;
-    color: var(--sc-muted);
-    background: var(--sc-off-icon-bg);
-    padding: 1px 6px;
-    border-radius: 99px;
+    justify-self: start;
   }
   .knx-dot {
-    width: 5px; height: 5px;
+    width: 4.5px; height: 4.5px;
     border-radius: 50%;
     background: var(--sc-green);
-    opacity: 0.75;
+    opacity: 0.7;
     transition: transform 0.15s ease, box-shadow 0.15s ease;
   }
   .knx-dot.tx { transform: scale(1.9); opacity: 1; box-shadow: 0 0 8px var(--sc-green); }
-  .lv-clock-group {
+  .lv-hdr-clock {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--sc-muted);
+    direction: ltr;
+    justify-self: center;
+  }
+  .lv-hdr-right {
     display: flex;
     align-items: center;
     gap: 5px;
@@ -397,57 +402,21 @@
     font-weight: 600;
     color: var(--sc-text);
     direction: ltr;
+    justify-self: end;
+    cursor: pointer;
   }
-  .hdr-presence-dot {
-    font-size: 9px;
-    color: var(--sc-green);
+  .hdr-mini-ico {
+    font-size: 10px;
+    cursor: pointer;
     opacity: 0.85;
   }
+  .hdr-mini-ico.off { display: none; }
 
-  .lv-hdr-row2 {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-size: 10px;
-    color: var(--sc-muted);
-    gap: 4px;
-  }
-  .hdr-sensors {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    direction: ltr;
-  }
-  .hdr-sensors span { display: inline-flex; align-items: center; gap: 2px; cursor: pointer; }
-  .hdr-sensors strong { color: var(--sc-text); font-weight: 600; }
-  .hdr-badges {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    direction: ltr;
-  }
-  .hdr-pill {
-    font-size: 9.5px;
-    font-weight: 600;
-    padding: 0 5px;
-    border-radius: 99px;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 2px;
-    line-height: 15px;
-  }
-  .hdr-pill-ac { background: var(--sc-blue-bg); color: var(--sc-blue); }
-  .hdr-pill-ac.heat { background: rgba(239, 68, 68, 0.16); color: var(--sc-coral); }
-  .hdr-pill-ac.off { display: none; }
-  .hdr-pill-ma { background: rgba(34, 197, 94, 0.16); color: var(--sc-green); }
-  .hdr-pill-ma.off { display: none; }
-
-  /* Carousel Viewport (240 x 276) */
+  /* Carousel Viewport (240 x 292) */
   .lv-viewport {
     position: relative;
     width: 240px;
-    height: 276px;
+    height: 292px;
     overflow: hidden;
   }
   .lv-page {
@@ -885,28 +854,17 @@
             </div>
 
             <div class="lvgl-screen theme-day" id="lvgl-screen">
-              <!-- Persistent Architectural Top Info Bar -->
+              <!-- Clean Single-Line Top Bar (Right at the Top!) -->
               <div class="lv-header">
-                <div class="lv-hdr-row1">
-                  <div class="lv-room">
-                    <span class="knx-dot" id="knx-dot" title="KNX Bus"></span>
-                    <span>סלון</span>
-                    <span class="lv-page-chip" id="hdr-page-sub">תאורה</span>
-                  </div>
-                  <div class="lv-clock-group">
-                    <span class="hdr-presence-dot" id="hdr-presence" title="נוכחות בחדר (HMMD)">●</span>
-                    <span id="hdr-clock">19:42</span>
-                  </div>
+                <div class="lv-room">
+                  <span class="knx-dot" id="knx-dot" title="KNX Bus"></span>
+                  <span>סלון</span>
                 </div>
-                <div class="lv-hdr-row2">
-                  <div class="hdr-sensors">
-                    <span onclick="goPage(1)" title="טמפרטורה ולחות בחדר (BME680)"><strong>22.5°</strong> 48%</span>
-                    <span title="מזג אוויר בחוץ (HA)">☀ 24°</span>
-                  </div>
-                  <div class="hdr-badges">
-                    <span class="hdr-pill hdr-pill-ac" id="hdr-ac-pill" onclick="goPage(1)" title="סטטוס מזגן — לחץ למעבר">❄ 21.5°</span>
-                    <span class="hdr-pill hdr-pill-ma" id="hdr-ma-pill" onclick="goPage(2)" title="מוזיקה מתנגנת — לחץ למעבר">♪</span>
-                  </div>
+                <div class="lv-hdr-clock" id="hdr-clock">19:42</div>
+                <div class="lv-hdr-right">
+                  <span class="hdr-mini-ico" id="hdr-ma-pill" style="color:var(--sc-green)" onclick="goPage(2)" title="מוזיקה פעילה">♪</span>
+                  <span class="hdr-mini-ico" id="hdr-ac-pill" style="color:var(--sc-cool)" onclick="goPage(1)" title="מיזוג פעיל">❄</span>
+                  <span onclick="goPage(1)" title="טמפרטורת חדר">22.5°</span>
                 </div>
               </div>
 
@@ -1487,8 +1445,8 @@ function renderClimate() {
   document.getElementById('rc-quiet').className = 'rail-slot ' + (c.quiet ? 'lit-amber' : '');
   const acPill = document.getElementById('hdr-ac-pill');
   acPill.classList.toggle('off', !c.power);
-  acPill.classList.toggle('heat', c.modeIdx === 1);
-  acPill.textContent = `${m.ico} ${c.target.toFixed(1)}°`;
+  acPill.style.color = m.color;
+  acPill.textContent = m.ico;
 }
 function stepTargetTemp(d) {
   state.climate.power = true;
@@ -1644,7 +1602,6 @@ function goPage(newPage, dir = 1) {
   newEl.style.transition = ''; newEl.style.transform = ''; newEl.classList.add('active');
   setTimeout(() => oldEl.classList.remove('exit-left', 'exit-right'), 380);
   state.page = newPage;
-  document.getElementById('hdr-page-sub').textContent = PAGE_SUBS[newPage];
   document.getElementById('cap-page').textContent = `${newPage + 1} / 4`;
   for (let i = 0; i < 4; i++) document.getElementById(`nav-${i}`).classList.toggle('active', i === newPage);
   renderPageDots(); updateLedSlits();
@@ -1702,7 +1659,6 @@ function setWakeMode(mode) {
   if (mode === 'sleep') logBus('SENSOR', 'HMMD 24GHz', 'Room Empty → KNX 4/1/1 = 0');
   if (mode === 'ambient') logBus('SENSOR', 'HMMD 24GHz', 'Presence → Ambient Clock/Weather');
   if (mode === 'active') logBus('SENSOR', 'APDS-9960', 'Hand Approach → Full Wake');
-  document.getElementById('hdr-presence').style.opacity = mode === 'sleep' ? '0.2' : '0.9';
   updateLedSlits();
 }
 function gestureSwipe(d) { playClick(1240); logBus('SENSOR', 'APDS-9960', 'Touchless Swipe → Page Flip'); goPage(state.page + d, d); }
