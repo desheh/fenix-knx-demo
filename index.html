@@ -1,0 +1,1874 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FENIX MONOLITH — Luxury KNX Switch UI Demo (240×320 LVGL v9)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@200;300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --font-main: 'Heebo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+    --bg-stage-grad: radial-gradient(circle at 38% 22%, #f4f3ef 0%, #e6e4de 62%, #d8d5cd 100%);
+    --panel-bg: rgba(255, 255, 255, 0.82);
+    --panel-border: rgba(18, 22, 28, 0.08);
+    --panel-text: #181c22;
+    --panel-muted: #6c7480;
+    --accent: #2c78ec;
+  }
+  body.stage-dark {
+    --bg-stage-grad: radial-gradient(circle at 38% 22%, #1d2129 0%, #111419 65%, #090b0e 100%);
+    --panel-bg: rgba(22, 26, 33, 0.86);
+    --panel-border: rgba(255, 255, 255, 0.08);
+    --panel-text: #edf1f6;
+    --panel-muted: #8a94a2;
+  }
+
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+  html, body {
+    margin: 0; padding: 0; min-height: 100vh;
+    font-family: var(--font-main);
+    background: var(--bg-stage-grad);
+    color: var(--panel-text);
+    transition: background 0.5s ease, color 0.35s ease;
+  }
+
+  .app-shell {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    justify-content: center;
+    gap: 52px;
+    min-height: 100vh;
+    padding: 28px 32px;
+  }
+  body.pitch-mode .dev-sidebar { display: none; }
+  body.pitch-mode .pitch-exit-btn { display: inline-flex; }
+
+  .pitch-exit-btn {
+    display: none;
+    position: fixed;
+    top: 18px;
+    left: 18px;
+    z-index: 60;
+    background: rgba(18, 22, 28, 0.72);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 999px;
+    padding: 8px 16px;
+    font-family: var(--font-main);
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    backdrop-filter: blur(12px);
+    gap: 8px;
+    align-items: center;
+  }
+
+  /* =========================================================
+     PHYSICAL FENIX MONOLITH SWITCH HARDWARE (92x92 mm)
+     ========================================================= */
+  .switch-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+  }
+  .switch-caption {
+    font-size: 12px;
+    letter-spacing: 0.05em;
+    color: var(--panel-muted);
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    direction: ltr;
+  }
+  .switch-caption .badge {
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    font-weight: 600;
+    color: var(--panel-text);
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+  }
+
+  .fenix-wall-shadow {
+    border-radius: 10px;
+    box-shadow:
+      0 30px 64px rgba(0, 0, 0, 0.22),
+      0 9px 20px rgba(0, 0, 0, 0.14),
+      0 2px 4px rgba(0, 0, 0, 0.10);
+    transition: box-shadow 0.45s ease;
+  }
+  body.stage-dark .fenix-wall-shadow {
+    box-shadow:
+      0 36px 80px rgba(0, 0, 0, 0.72),
+      0 12px 24px rgba(0, 0, 0, 0.48);
+  }
+
+  /* Outer 2.0 mm CNC Anodized Aluminum Rim */
+  .fenix-frame {
+    position: relative;
+    width: 448px;
+    height: 448px;
+    border-radius: 9px;
+    padding: 10px;
+    background: linear-gradient(145deg, #eaebed 0%, #c8ccd2 50%, #e1e4e8 100%);
+    box-shadow:
+      inset 0 1px 1px rgba(255,255,255,0.9),
+      inset 0 -1px 2px rgba(0,0,0,0.16);
+    display: flex;
+    flex-direction: column;
+    transition: background 0.35s ease;
+  }
+  .fenix-frame.finish-black {
+    background: linear-gradient(145deg, #645a4f 0%, #37312c 52%, #50473e 100%);
+    box-shadow:
+      inset 0 1px 1px rgba(255,235,210,0.20),
+      inset 0 -1px 2px rgba(0,0,0,0.55);
+  }
+
+  .fenix-inner {
+    flex: 1;
+    border-radius: 4px;
+    background: #14171b;
+    padding: 3px;
+    display: grid;
+    grid-template-columns: 74px 1fr 74px;
+    gap: 3px;
+    position: relative;
+    overflow: hidden;
+  }
+  .fenix-frame.finish-white .fenix-inner { background: #d2d6dc; }
+
+  /* Flanking Tactile Key Columns — padded top/bottom to match screen active zone! */
+  .key-col {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    z-index: 2;
+  }
+  .tactile-key {
+    position: relative;
+    flex: 1;
+    border: none;
+    border-radius: 2px;
+    cursor: pointer;
+    padding: 0;
+    outline: none;
+    transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.25s ease;
+  }
+  .fenix-frame.finish-white .tactile-key {
+    background: linear-gradient(180deg, #f8f8f6 0%, #eeede9 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.96), inset 0 -1px 0 rgba(0,0,0,0.05);
+  }
+  .fenix-frame.finish-white .tactile-key:hover { background: #ffffff; }
+  .fenix-frame.finish-white .tactile-key:active,
+  .fenix-frame.finish-white .tactile-key.pressed {
+    transform: scale(0.974);
+    background: #e6e5e0;
+    box-shadow: inset 0 2px 5px rgba(0,0,0,0.12);
+  }
+  .fenix-frame.finish-black .tactile-key {
+    background: linear-gradient(180deg, #272a2f 0%, #1d2024 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), inset 0 -1px 0 rgba(0,0,0,0.45);
+  }
+  .fenix-frame.finish-black .tactile-key:hover { background: #2e3238; }
+  .fenix-frame.finish-black .tactile-key:active,
+  .fenix-frame.finish-black .tactile-key.pressed {
+    transform: scale(0.974);
+    background: #171a1e;
+    box-shadow: inset 0 2px 6px rgba(0,0,0,0.65);
+  }
+
+  /* Hairline vertical diffused LED light-guides inside the seam */
+  .led-slit {
+    position: absolute;
+    top: 24%;
+    bottom: 24%;
+    width: 2.5px;
+    border-radius: 2px;
+    background: transparent;
+    transition: background 0.3s ease, box-shadow 0.3s ease;
+    pointer-events: none;
+  }
+  .key-col.right-col .led-slit { left: 2px; }
+  .key-col.left-col .led-slit { right: 2px; }
+  .led-slit.led-amber { background: #f8b44c; box-shadow: 0 0 7px rgba(248, 180, 76, 0.85); }
+  .led-slit.led-blue  { background: #52adff; box-shadow: 0 0 7px rgba(82, 173, 255, 0.85); }
+  .led-slit.led-green { background: #46dc96; box-shadow: 0 0 7px rgba(70, 220, 150, 0.85); }
+  .led-slit.led-coral { background: #f57362; box-shadow: 0 0 7px rgba(245, 115, 98, 0.85); }
+  .led-slit.led-dim   { background: rgba(135, 145, 160, 0.18); box-shadow: none; }
+
+  /* Center Optically Bonded Cover Glass */
+  .glass-bay {
+    position: relative;
+    border-radius: 2px;
+    background: #060709;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    transition: background 0.4s ease;
+  }
+  .fenix-frame.finish-white.ui-day .glass-bay { background: #f9f9f7; }
+  .glass-bay::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(128deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.0) 44%, rgba(255,255,255,0.025) 100%);
+    pointer-events: none;
+    z-index: 15;
+  }
+
+  .sensor-bezel-top, .sensor-bezel-bottom {
+    width: 100%;
+    height: 51px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    flex-shrink: 0;
+  }
+  .hidden-sensor-hint {
+    font-size: 8.5px;
+    letter-spacing: 0.14em;
+    color: rgba(130, 138, 150, 0.0);
+    transition: color 0.25s ease;
+    direction: ltr;
+  }
+  .glass-bay:hover .hidden-sensor-hint { color: rgba(130, 138, 150, 0.40); }
+
+  /* Flush Machined Page-Flip Pill */
+  .page-pill-btn {
+    position: absolute;
+    bottom: -1px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 56px;
+    height: 10px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    z-index: 25;
+    background: linear-gradient(180deg, #dcdfe4 0%, #b1b7c0 100%);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.32), inset 0 1px 0 rgba(255,255,255,0.8);
+    transition: transform 0.08s ease;
+  }
+  .fenix-frame.finish-black .page-pill-btn {
+    background: linear-gradient(180deg, #746a5e 0%, #463f38 100%);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,235,210,0.25);
+  }
+  .page-pill-btn:active { transform: translateX(-50%) scale(0.94); }
+
+  .page-dots {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+    margin-bottom: 12px;
+    direction: ltr;
+  }
+  .page-dot {
+    width: 4px; height: 4px;
+    border-radius: 99px;
+    background: rgba(130, 140, 155, 0.28);
+    transition: width 0.28s cubic-bezier(0.22,1,0.36,1), background 0.25s ease;
+    cursor: pointer;
+  }
+  .page-dot.active { width: 15px; background: #2c78ec; }
+
+  /* =========================================================
+     EXACT 240x320 LVGL v9 DISPLAY — ARCHITECTURAL MINIMALISM
+     ========================================================= */
+  .lvgl-screen {
+    width: 240px;
+    height: 320px;
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+    transition: background 0.4s ease, color 0.4s ease;
+  }
+  .lvgl-screen.theme-day {
+    --sc-bg: #f9f9f7;
+    --sc-surface: #ffffff;
+    --sc-hairline: rgba(18, 24, 32, 0.075);
+    --sc-text: #15191f;
+    --sc-muted: #8a929e;
+    --sc-inactive: #adb4be;
+    --sc-track: rgba(18, 24, 32, 0.075);
+    --sc-amber: #d98218;
+    --sc-blue: #1e70e6;
+    --sc-cool: #1390d4;
+    --sc-heat: #df5438;
+    --sc-green: #149b62;
+    --sc-hover: rgba(18, 24, 32, 0.03);
+    background: var(--sc-bg);
+    color: var(--sc-text);
+  }
+  .lvgl-screen.theme-night {
+    --sc-bg: #060709;
+    --sc-surface: #11141a;
+    --sc-hairline: rgba(255, 255, 255, 0.08);
+    --sc-text: #f1f4f8;
+    --sc-muted: #6f7987;
+    --sc-inactive: #4b535e;
+    --sc-track: rgba(255, 255, 255, 0.09);
+    --sc-amber: #f5ab45;
+    --sc-blue: #52a4ff;
+    --sc-cool: #3ec2ff;
+    --sc-heat: #ff6e54;
+    --sc-green: #3dd98f;
+    --sc-hover: rgba(255, 255, 255, 0.04);
+    background: var(--sc-bg);
+    color: var(--sc-text);
+  }
+
+  /* Ultra-Minimal Header (No heavy borders, breathing whitespace) */
+  .lv-header {
+    height: 36px;
+    padding: 4px 12px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .lv-room {
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .knx-dot {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--sc-green);
+    opacity: 0.65;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .knx-dot.tx { transform: scale(1.8); opacity: 1; box-shadow: 0 0 8px var(--sc-green); }
+  .lv-hdr-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 400;
+    color: var(--sc-muted);
+    direction: ltr;
+  }
+  .lv-hdr-right strong { font-weight: 500; color: var(--sc-text); }
+
+  /* Carousel Viewport (240 x 284) */
+  .lv-viewport {
+    position: relative;
+    width: 240px;
+    height: 284px;
+    overflow: hidden;
+  }
+  .lv-page {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .lv-page.active { transform: translateX(0); opacity: 1; pointer-events: auto; }
+  .lv-page.exit-left { transform: translateX(-240px); opacity: 0; }
+  .lv-page.exit-right { transform: translateX(240px); opacity: 0; }
+
+  /* =========================================================
+     BORDERLESS ARCHITECTURAL SPLIT-ROW LIST (Jung / Enertex / Basalte DNA)
+     ========================================================= */
+  .arch-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 2px 6px 4px;
+    position: relative;
+  }
+  /* Subtle vertical center hairline */
+  .arch-grid::before {
+    content: "";
+    position: absolute;
+    top: 12px;
+    bottom: 12px;
+    left: 50%;
+    width: 1px;
+    background: var(--sc-hairline);
+    pointer-events: none;
+  }
+  .arch-cell {
+    position: relative;
+    padding: 0 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    border-bottom: 1px solid var(--sc-hairline);
+    cursor: pointer;
+    transition: background 0.18s ease;
+  }
+  .arch-cell.last-row { border-bottom: none; }
+  .arch-cell:hover { background: var(--sc-hover); }
+  .arch-cell.align-r { align-items: flex-start; text-align: right; }
+  .arch-cell.align-l { align-items: flex-end; text-align: left; }
+
+  .cell-row-top {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .arch-cell.align-l .cell-row-top { flex-direction: row-reverse; }
+
+  .cell-icon {
+    color: var(--sc-inactive);
+    display: inline-flex;
+    transition: color 0.25s ease, transform 0.15s ease;
+  }
+  .arch-cell.on-warm .cell-icon { color: var(--sc-amber); }
+  .arch-cell.on-blue .cell-icon { color: var(--sc-blue); }
+  .arch-cell.flash .cell-icon { transform: scale(1.18); }
+
+  .cell-val {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--sc-muted);
+    direction: ltr;
+    letter-spacing: -0.01em;
+  }
+  .arch-cell.on-warm .cell-val { color: var(--sc-amber); }
+  .arch-cell.on-blue .cell-val { color: var(--sc-blue); }
+
+  .cell-title {
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.15;
+    color: var(--sc-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+    transition: color 0.22s ease;
+  }
+  .arch-cell.on-warm .cell-title,
+  .arch-cell.on-blue .cell-title,
+  .arch-cell.always-bright .cell-title {
+    color: var(--sc-text);
+    font-weight: 500;
+  }
+
+  /* Razor-thin 2px minimal level indicator */
+  .cell-hairline-bar {
+    width: 100%;
+    height: 2px;
+    background: var(--sc-track);
+    border-radius: 2px;
+    overflow: hidden;
+    direction: ltr;
+  }
+  .cell-hairline-fill {
+    height: 100%;
+    background: var(--sc-amber);
+    transition: width 0.18s ease;
+  }
+  .arch-cell.on-blue .cell-hairline-fill { background: var(--sc-blue); }
+
+  /* =========================================================
+     PAGE 2: ARCHITECTURAL CLIMATE DIAL + IAQ (BME680)
+     ========================================================= */
+  .climate-page {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 14px 12px;
+  }
+  .dial-box {
+    position: relative;
+    width: 174px;
+    height: 164px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .dial-svg { width: 170px; height: 170px; transform: rotate(135deg); }
+  .dial-track { fill: none; stroke: var(--sc-track); stroke-width: 5.5; stroke-linecap: round; }
+  .dial-progress {
+    fill: none; stroke: var(--sc-cool); stroke-width: 5.5; stroke-linecap: round;
+    transition: stroke-dashoffset 0.28s ease, stroke 0.3s ease;
+  }
+  .dial-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-top: 8px;
+  }
+  .dial-mode { font-size: 11px; font-weight: 500; color: var(--sc-cool); letter-spacing: 0.02em; }
+  .dial-temp { font-size: 38px; font-weight: 300; letter-spacing: -0.04em; line-height: 1.04; direction: ltr; }
+  .dial-room-line { font-size: 11px; color: var(--sc-muted); margin-top: 3px; }
+
+  .climate-strip {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 10px;
+    border-top: 1px solid var(--sc-hairline);
+    font-size: 11.5px;
+    color: var(--sc-muted);
+  }
+  .clm-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    cursor: pointer;
+  }
+  .clm-stat strong { font-weight: 500; color: var(--sc-text); font-size: 12px; }
+  .clm-stat .iaq-good { color: var(--sc-green); }
+
+  .fan-spin { animation: spin 2s linear infinite; }
+  .fan-spin.fast { animation-duration: 0.7s; }
+  .fan-spin.paused { animation-play-state: paused; opacity: 0.35; }
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+  /* =========================================================
+     PAGE 3: MINIMAL SONOS / MUSIC ASSISTANT PLAYER
+     ========================================================= */
+  .media-page {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 14px 12px;
+  }
+  .media-top {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--sc-muted);
+  }
+  .speaker-tag {
+    color: var(--sc-blue);
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .eq-bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 10px; }
+  .eq-bars span {
+    width: 2px; background: var(--sc-blue); border-radius: 2px;
+    animation: eq 0.9s ease-in-out infinite alternate;
+  }
+  .eq-bars span:nth-child(2) { animation-delay: 0.28s; }
+  .eq-bars span:nth-child(3) { animation-delay: 0.55s; }
+  .eq-bars.paused span { animation: none; height: 2px !important; opacity: 0.35; }
+  @keyframes eq { 0% { height: 2px; } 100% { height: 10px; } }
+
+  .album-art {
+    width: 102px;
+    height: 102px;
+    border-radius: 14px;
+    box-shadow: 0 12px 26px rgba(0,0,0,0.22);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    cursor: pointer;
+    transition: transform 0.35s cubic-bezier(0.22,1,0.36,1);
+  }
+  .album-art.playing { transform: scale(1.03); }
+
+  .track-meta { text-align: center; width: 100%; }
+  .track-title {
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .track-artist { font-size: 11.5px; color: var(--sc-muted); margin-top: 2px; }
+
+  .media-bars { width: 100%; display: flex; flex-direction: column; gap: 10px; direction: ltr; }
+  .thin-bar {
+    width: 100%;
+    height: 3px;
+    border-radius: 3px;
+    background: var(--sc-track);
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .thin-bar-fill { height: 100%; background: var(--sc-blue); transition: width 0.25s linear; }
+  .media-times { display: flex; justify-content: space-between; font-size: 9.5px; color: var(--sc-muted); margin-top: 3px; }
+  .vol-row { display: flex; align-items: center; gap: 8px; font-size: 10.5px; color: var(--sc-muted); }
+  .vol-row .thin-bar-fill { background: var(--sc-amber); transition: width 0.15s ease; }
+
+  /* =========================================================
+     TOUCH DETAIL OVERLAYS (CCT Dimmer / Shutter Slat / Doorbell / Lock)
+     ========================================================= */
+  .lv-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 12;
+    background: var(--sc-bg);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 12px 14px 14px;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(14px);
+    transition: opacity 0.25s ease, transform 0.28s cubic-bezier(0.22,1,0.36,1);
+  }
+  .lv-overlay.show { opacity: 1; pointer-events: auto; transform: translateY(0); }
+
+  .ov-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .ov-close {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    border: none;
+    background: var(--sc-track);
+    color: var(--sc-text);
+    font-size: 12px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* CCT + Brightness Touch Sheet */
+  .vert-slider-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+    flex: 1;
+    margin: 8px 0;
+  }
+  .touch-pillar {
+    width: 56px;
+    height: 175px;
+    border-radius: 14px;
+    background: var(--sc-track);
+    position: relative;
+    overflow: hidden;
+    cursor: ns-resize;
+  }
+  .touch-pillar-fill {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    background: linear-gradient(180deg, #ffce73 0%, #e59326 100%);
+    transition: height 0.08s ease;
+  }
+  .cct-pillar {
+    width: 34px;
+    height: 175px;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #bfe2ff 0%, #ffffff 50%, #ffba63 100%);
+    position: relative;
+    cursor: ns-resize;
+    border: 1px solid var(--sc-hairline);
+  }
+  .cct-thumb {
+    position: absolute;
+    left: -3px; right: -3px;
+    height: 8px;
+    border-radius: 4px;
+    background: #fff;
+    border: 2px solid #222;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    transition: top 0.08s ease;
+  }
+  .ov-footer-val {
+    display: flex;
+    justify-content: space-around;
+    font-size: 12px;
+    color: var(--sc-muted);
+    direction: ltr;
+  }
+  .ov-footer-val strong { color: var(--sc-text); font-weight: 500; }
+
+  /* Visual Animated Shutter Slat Sheet */
+  .shutter-window {
+    width: 146px;
+    height: 168px;
+    margin: 6px auto;
+    border-radius: 10px;
+    border: 1.5px solid var(--sc-hairline);
+    background: linear-gradient(180deg, #8ec5fc 0%, #e0f0ff 100%);
+    position: relative;
+    overflow: hidden;
+    cursor: ns-resize;
+  }
+  .lvgl-screen.theme-night .shutter-window {
+    background: linear-gradient(180deg, #101b2d 0%, #1c2e4a 100%);
+  }
+  .shutter-curtain {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    background: repeating-linear-gradient(
+      180deg,
+      rgba(225,228,234,0.96) 0px,
+      rgba(225,228,234,0.96) 9px,
+      rgba(130,138,150,0.55) 9px,
+      rgba(130,138,150,0.55) 11px
+    );
+    border-bottom: 3px solid #9aa2ae;
+    transition: height 0.1s ease;
+  }
+  .lvgl-screen.theme-night .shutter-curtain {
+    background: repeating-linear-gradient(
+      180deg,
+      rgba(42,48,58,0.96) 0px,
+      rgba(42,48,58,0.96) 9px,
+      rgba(14,17,22,0.8) 9px,
+      rgba(14,17,22,0.8) 11px
+    );
+    border-bottom-color: #6b7688;
+  }
+
+  /* Gate Intercom / Doorbell Popup (GVS S3 inspired) */
+  .doorbell-cam {
+    width: 100%;
+    height: 126px;
+    border-radius: 10px;
+    background: linear-gradient(155deg, #1b2838 0%, #2a3f56 50%, #16202c 100%);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255,255,255,0.88);
+    gap: 4px;
+  }
+  .doorbell-live {
+    position: absolute;
+    top: 8px; left: 8px;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    background: rgba(229, 68, 52, 0.9);
+    color: #fff;
+    padding: 2px 7px;
+    border-radius: 99px;
+    direction: ltr;
+  }
+  .doorbell-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .db-btn {
+    border: none;
+    border-radius: 9px;
+    padding: 10px 6px;
+    font-family: var(--font-main);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    color: #fff;
+  }
+  .db-open { background: #18a567; }
+  .db-dismiss { background: #4a5360; }
+
+  /* Sleep / Ambient / Slap / Child Lock */
+  .screen-state {
+    position: absolute;
+    inset: 0;
+    z-index: 14;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.38s ease;
+  }
+  .screen-state.show { opacity: 1; pointer-events: auto; }
+  .st-sleep { background: #040507; color: rgba(255,255,255,0.20); cursor: pointer; }
+  .st-ambient { background: var(--sc-bg); color: var(--sc-text); cursor: pointer; gap: 4px; }
+  .st-slap { background: rgba(10, 14, 20, 0.92); color: #fff; gap: 8px; }
+  .st-lock { background: rgba(10, 14, 20, 0.92); color: #fff; gap: 8px; cursor: pointer; }
+
+  .amb-time { font-size: 46px; font-weight: 200; letter-spacing: -0.04em; line-height: 1; direction: ltr; }
+  .amb-meta { font-size: 13px; color: var(--sc-muted); margin-top: 6px; direction: ltr; }
+  .amb-weather { font-size: 11px; color: var(--sc-muted); margin-top: 14px; opacity: 0.78; }
+
+  /* =========================================================
+     COMPACT CONTROL SIDEBAR
+     ========================================================= */
+  .dev-sidebar {
+    width: 368px;
+    max-width: 100%;
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    border-radius: 16px;
+    padding: 18px 20px;
+    backdrop-filter: blur(16px);
+    box-shadow: 0 20px 44px rgba(0,0,0,0.07);
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+  }
+  .sb-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .sb-title { font-size: 15.5px; font-weight: 600; margin: 0; }
+  .sb-sub { font-size: 11.5px; color: var(--panel-muted); margin-top: 2px; }
+
+  .sb-section {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding-top: 10px;
+    border-top: 1px solid var(--panel-border);
+  }
+  .sb-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--panel-muted);
+    display: flex;
+    justify-content: space-between;
+  }
+  .btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .ctrl-btn {
+    flex: 1;
+    min-width: 68px;
+    padding: 6.5px 9px;
+    border-radius: 8px;
+    border: 1px solid var(--panel-border);
+    background: transparent;
+    color: var(--panel-text);
+    font-family: var(--font-main);
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .ctrl-btn:hover { background: rgba(44, 120, 236, 0.08); border-color: rgba(44, 120, 236, 0.35); }
+  .ctrl-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
+  .ctrl-btn.accent-bell { border-color: rgba(24, 165, 103, 0.45); color: #149b62; }
+  .ctrl-btn.accent-bell:hover { background: rgba(24, 165, 103, 0.12); }
+
+  .lux-slider { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+  .bus-log {
+    background: #0c1015;
+    color: #c9d1d9;
+    border-radius: 9px;
+    padding: 8px 10px;
+    height: 116px;
+    overflow-y: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 10.5px;
+    line-height: 1.48;
+    direction: ltr;
+    text-align: left;
+  }
+  .log-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .log-knx { color: #56d38a; font-weight: 600; }
+  .log-ha  { color: #58a6ff; font-weight: 600; }
+  .log-sns { color: #f2b441; font-weight: 600; }
+  .log-ts  { color: #6e7681; margin-right: 5px; }
+
+  @media (max-width: 900px) {
+    .app-shell { flex-direction: column; padding: 16px 12px; gap: 22px; }
+    .fenix-frame { transform: scale(0.84); transform-origin: top center; }
+    .dev-sidebar { width: 100%; }
+  }
+</style>
+</head>
+<body>
+<button class="pitch-exit-btn" onclick="togglePitchMode()">✕ פקדי סימולטור</button>
+
+<div class="app-shell">
+  <!-- ================= PHYSICAL SWITCH STAGE ================= -->
+  <div class="switch-stage">
+    <div class="switch-caption">
+      <span class="badge">FENIX MONOLITH</span>
+      <span id="cap-sku">S6 • 92×92×9.8 mm</span>
+      <span>•</span>
+      <span>240×320 LVGL v9</span>
+      <span>•</span>
+      <span id="cap-page">1 / 4</span>
+    </div>
+
+    <div class="fenix-wall-shadow">
+      <div class="fenix-frame finish-white ui-day" id="fenix-frame">
+        <div class="fenix-inner">
+          <div class="key-col right-col" id="col-right"></div>
+
+          <div class="glass-bay">
+            <div class="sensor-bezel-top">
+              <span class="hidden-sensor-hint">24GHZ RADAR · ALS · GESTURE</span>
+            </div>
+
+            <div class="lvgl-screen theme-day" id="lvgl-screen">
+              <!-- Minimal Header -->
+              <div class="lv-header">
+                <div class="lv-room">
+                  <span class="knx-dot" id="knx-dot"></span>
+                  <span id="hdr-title">סלון</span>
+                </div>
+                <div class="lv-hdr-right">
+                  <strong id="hdr-temp">22.5°</strong>
+                  <span id="hdr-page-sub" style="direction:rtl">תאורה</span>
+                </div>
+              </div>
+
+              <!-- 4 Sleek Pages -->
+              <div class="lv-viewport">
+                <!-- PAGE 0: BORDERLESS LIGHTS & SHUTTERS -->
+                <div class="lv-page active" id="page-0">
+                  <div class="arch-grid" id="grid-lights"></div>
+                </div>
+
+                <!-- PAGE 1: ARCHITECTURAL CLIMATE + IAQ -->
+                <div class="lv-page" id="page-1">
+                  <div class="climate-page">
+                    <div class="dial-box" id="climate-dial" title="לחץ ימין/שמאל לשינוי טמפרטורה">
+                      <svg class="dial-svg" viewBox="0 0 170 170">
+                        <circle class="dial-track" cx="85" cy="85" r="70" stroke-dasharray="329.9 439.8" />
+                        <circle class="dial-progress" id="dial-arc" cx="85" cy="85" r="70" stroke-dasharray="329.9 439.8" stroke-dashoffset="160" />
+                      </svg>
+                      <div class="dial-center">
+                        <div class="dial-mode" id="clm-mode-lbl">קירור</div>
+                        <div class="dial-temp" id="clm-target">21.5°</div>
+                        <div class="dial-room-line">בחדר 22.5°</div>
+                      </div>
+                    </div>
+
+                    <div class="climate-strip">
+                      <div class="clm-stat" onclick="toggleAcPower()">
+                        <span>מזגן</span>
+                        <strong id="clm-pwr-txt" style="color:var(--sc-cool)">פועל</strong>
+                      </div>
+                      <div class="clm-stat" onclick="cycleFan()">
+                        <span>מאוורר</span>
+                        <strong style="display:inline-flex;align-items:center;gap:4px">
+                          <span id="clm-fan-txt">אוטו</span>
+                          <svg id="clm-fan-icon" class="fan-spin" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 12c0-3 2.5-5 5-5 2 0 3 1.5 3 3s-1.5 3-4 2.5M12 12c3 0 5 2.5 5 5 0 2-1.5 3-3 3s-3-1.5-2.5-4M12 12c0 3-2.5 5-5 5-2 0-3-1.5-3-3s1.5-3 4-2.5M12 12c-3 0-5-2.5-5-5 0-2 1.5-3 3-3s3 1.5 2.5 4"/>
+                          </svg>
+                        </strong>
+                      </div>
+                      <div class="clm-stat">
+                        <span>לחות</span>
+                        <strong>48%</strong>
+                      </div>
+                      <div class="clm-stat">
+                        <span>איכות אוויר</span>
+                        <strong class="iaq-good">מצוין</strong>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- PAGE 2: MINIMAL MUSIC ASSISTANT -->
+                <div class="lv-page" id="page-2">
+                  <div class="media-page">
+                    <div class="media-top">
+                      <span class="speaker-tag" onclick="nextSpeaker()">
+                        <span>♪</span>
+                        <span id="ma-speaker">סלון · Sonos</span>
+                      </span>
+                      <div class="eq-bars" id="ma-eq"><span></span><span></span><span></span></div>
+                    </div>
+
+                    <div class="album-art playing" id="ma-art" onclick="togglePlay()"></div>
+
+                    <div class="track-meta">
+                      <div class="track-title" id="ma-title">ממעמקים</div>
+                      <div class="track-artist" id="ma-artist">הפרויקט של עידן רייכל</div>
+                    </div>
+
+                    <div class="media-bars">
+                      <div>
+                        <div class="thin-bar" id="ma-scrub"><div class="thin-bar-fill" id="ma-progress-fill" style="width:42%"></div></div>
+                        <div class="media-times"><span id="ma-elapsed">1:42</span><span id="ma-duration">3:54</span></div>
+                      </div>
+                      <div class="vol-row">
+                        <span id="ma-vol-icon" style="cursor:pointer" onclick="toggleMute()">🔊</span>
+                        <div class="thin-bar" id="ma-vol-bar"><div class="thin-bar-fill" id="ma-vol-fill" style="width:45%"></div></div>
+                        <span id="ma-vol-txt" style="min-width:26px;text-align:right">45%</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- PAGE 3: SCENES -->
+                <div class="lv-page" id="page-3">
+                  <div class="arch-grid" id="grid-scenes"></div>
+                </div>
+              </div>
+
+              <!-- TOUCH OVERLAY 1: LIGHT DIMMER + CCT (KELVIN) -->
+              <div class="lv-overlay" id="ov-dimmer">
+                <div class="ov-hdr">
+                  <span id="ov-dim-title">תאורה מרכזית</span>
+                  <button class="ov-close" onclick="closeOverlays()">✕</button>
+                </div>
+                <div class="vert-slider-wrap">
+                  <div class="touch-pillar" id="dim-pillar" title="גרור למעלה/למטה לעמעום">
+                    <div class="touch-pillar-fill" id="dim-pillar-fill" style="height:75%"></div>
+                  </div>
+                  <div class="cct-pillar" id="cct-pillar" title="גרור לשינוי גוון אור (קלווין)">
+                    <div class="cct-thumb" id="cct-thumb" style="top:68%"></div>
+                  </div>
+                </div>
+                <div class="ov-footer-val">
+                  <span>עוצמה <strong id="ov-dim-pct">75%</strong></span>
+                  <span>גוון <strong id="ov-dim-kelvin">3000K</strong></span>
+                </div>
+              </div>
+
+              <!-- TOUCH OVERLAY 2: SHUTTER VISUAL SLAT CONTROL -->
+              <div class="lv-overlay" id="ov-shutter">
+                <div class="ov-hdr">
+                  <span id="ov-sh-title">תריס ויטרינה</span>
+                  <button class="ov-close" onclick="closeOverlays()">✕</button>
+                </div>
+                <div class="shutter-window" id="shutter-window" title="לחץ או גרור לקביעת גובה התריס">
+                  <div class="shutter-curtain" id="shutter-curtain" style="height:35%"></div>
+                </div>
+                <div class="ov-footer-val">
+                  <span>סגירה <strong id="ov-sh-pct">35%</strong></span>
+                  <span style="cursor:pointer;color:var(--sc-blue)" onclick="setActiveShutter(0)">פתח</span>
+                  <span style="cursor:pointer;color:var(--sc-blue)" onclick="setActiveShutter(100)">סגור</span>
+                </div>
+              </div>
+
+              <!-- TOUCH OVERLAY 3: GATE / DOORBELL INTERCOM ALERT (GVS S3 INSPIRED) -->
+              <div class="lv-overlay" id="ov-doorbell">
+                <div class="ov-hdr">
+                  <span>🔔 שער כניסה ראשי</span>
+                  <button class="ov-close" onclick="closeOverlays()">✕</button>
+                </div>
+                <div class="doorbell-cam">
+                  <span class="doorbell-live">● SNAPSHOT</span>
+                  <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+                  </svg>
+                  <div style="font-size:12px;font-weight:500">אורח בשער הכניסה</div>
+                  <div style="font-size:10px;opacity:0.65">תמונה מ-HA / Frigate</div>
+                </div>
+                <div class="doorbell-actions">
+                  <button class="db-btn db-open" onclick="unlockGate()">🔓 פתח שער</button>
+                  <button class="db-btn db-dismiss" onclick="closeOverlays()">השתק</button>
+                </div>
+              </div>
+
+              <!-- SCREEN STATES: SLEEP / AMBIENT / SLAP / CLEANING LOCK -->
+              <div class="screen-state st-sleep" id="st-sleep" onclick="setWakeMode('active')">
+                <div style="font-size:10px;letter-spacing:0.16em">STANDBY</div>
+              </div>
+
+              <div class="screen-state st-ambient" id="st-ambient" onclick="setWakeMode('active')">
+                <div style="font-size:12px;color:var(--sc-muted);margin-bottom:4px">סלון</div>
+                <div class="amb-time" id="amb-clock">19:42</div>
+                <div class="amb-meta">22.5°C · 48% · IAQ מצוין</div>
+                <div class="amb-weather">☀ בחוץ 24° · נאה</div>
+              </div>
+
+              <div class="screen-state st-slap" id="st-slap">
+                <div style="font-size:28px">👋</div>
+                <div style="font-size:16px;font-weight:500">כיבוי סלון</div>
+                <div style="font-size:11px;opacity:0.65">KNX 1/0/0 · כל התאורה כובתה</div>
+              </div>
+
+              <div class="screen-state st-lock" id="st-lock" onclick="cancelLock()">
+                <div style="font-size:26px">🔒</div>
+                <div style="font-size:14px;font-weight:500">מצב ניקיון / נעילה</div>
+                <div style="font-size:22px;font-weight:300;direction:ltr" id="lock-sec">15s</div>
+                <div style="font-size:10px;opacity:0.6">לחץ לביטול</div>
+              </div>
+            </div>
+
+            <div class="sensor-bezel-bottom">
+              <div class="page-dots" id="page-dots"></div>
+            </div>
+          </div>
+
+          <div class="key-col left-col" id="col-left"></div>
+        </div>
+
+        <button class="page-pill-btn" id="page-pill" title="כפתור העברת עמוד ייעודי"></button>
+      </div>
+    </div>
+
+    <div style="font-size:12px;color:var(--panel-muted);text-align:center;max-width:440px">
+      <strong>מקשי הצד:</strong> לחיצה קצרה להדלקה · <strong>לחיצה ארוכה</strong> לעמעום &nbsp;|&nbsp; <strong>מגע במסך:</strong> לחץ על שם נורה או תריס לפתיחת בקר קלווין/תריס ויזואלי
+    </div>
+  </div>
+
+  <!-- ================= COMPACT SIMULATOR SIDEBAR ================= -->
+  <aside class="dev-sidebar">
+    <div class="sb-header">
+      <div>
+        <h1 class="sb-title">FENIX Monolith Demo</h1>
+        <div class="sb-sub">ממשק מינימליסטי 240×320 · KNX + HA/MA</div>
+      </div>
+      <button class="ctrl-btn" style="flex:0;white-space:nowrap" onclick="togglePitchMode()">מצב מצגת ↗</button>
+    </div>
+
+    <div class="sb-section">
+      <div class="sb-label"><span>גימור ותצורה</span><span>Hardware</span></div>
+      <div class="btn-row">
+        <button class="ctrl-btn active" id="btn-white" onclick="setFinish('white')">לבן אלפיני</button>
+        <button class="ctrl-btn" id="btn-black" onclick="setFinish('black')">שחור מט</button>
+        <button class="ctrl-btn active" id="btn-s6" onclick="setKeys(6)">S6 (6)</button>
+        <button class="ctrl-btn" id="btn-s8" onclick="setKeys(8)">S8 (8)</button>
+      </div>
+    </div>
+
+    <div class="sb-section">
+      <div class="sb-label"><span>תאורת סביבה (יום / לילה)</span><span id="lux-val">320 lux</span></div>
+      <div class="btn-row">
+        <button class="ctrl-btn active" id="btn-day" onclick="setTheme('day', true)">☀️ יום</button>
+        <button class="ctrl-btn" id="btn-night" onclick="setTheme('night', true)">🌙 לילה</button>
+      </div>
+      <input type="range" min="0" max="500" value="320" class="lux-slider" id="lux-slider" oninput="onLuxSlide(this.value)" />
+    </div>
+
+    <div class="sb-section">
+      <div class="sb-label"><span>עמודים</span><span>Pages</span></div>
+      <div class="btn-row">
+        <button class="ctrl-btn active" id="nav-0" onclick="goPage(0)">1. תאורה</button>
+        <button class="ctrl-btn" id="nav-1" onclick="goPage(1)">2. מיזוג</button>
+        <button class="ctrl-btn" id="nav-2" onclick="goPage(2)">3. מדיה</button>
+        <button class="ctrl-btn" id="nav-3" onclick="goPage(3)">4. תרחישים</button>
+      </div>
+    </div>
+
+    <div class="sb-section">
+      <div class="sb-label"><span>חיישנים, מחוות ופיצ׳רים חכמים</span><span>Interactive</span></div>
+      <div class="btn-row">
+        <button class="ctrl-btn" id="wk-sleep" onclick="setWakeMode('sleep')">חדר ריק</button>
+        <button class="ctrl-btn" id="wk-ambient" onclick="setWakeMode('ambient')">נוכחות</button>
+        <button class="ctrl-btn active" id="wk-active" onclick="setWakeMode('active')">קירוב יד</button>
+      </div>
+      <div class="btn-row">
+        <button class="ctrl-btn" onclick="gestureSwipe(1)">👉 החלקה</button>
+        <button class="ctrl-btn" onclick="triggerSlap()">👋 סטירה</button>
+        <button class="ctrl-btn accent-bell" onclick="triggerDoorbell()">🔔 פעמון שער</button>
+      </div>
+    </div>
+
+    <div class="sb-section">
+      <div class="sb-label"><span>יומן KNX Bus + Music Assistant חי</span><span style="cursor:pointer;color:var(--accent)" onclick="clearLog()">נקה</span></div>
+      <div class="bus-log" id="bus-log"></div>
+    </div>
+  </aside>
+</div>
+
+<script>
+const state = {
+  finish: 'white',
+  theme: 'day',
+  keys: 6,
+  page: 0,
+  wake: 'active',
+  activeOverlayIdx: -1,
+  lights: [
+    { label: 'תאורה מרכזית', ga: '1/1/1', type: 'dim',     on: true,  val: 75, kelvin: 3000, color: 'amber' },
+    { label: 'ספוטים סלון',  ga: '1/1/2', type: 'dim',     on: true,  val: 40, kelvin: 2700, color: 'amber' },
+    { label: 'תאורת אווירה', ga: '1/1/3', type: 'sw',      on: false, val: 0,  kelvin: 2700, color: 'amber' },
+    { label: 'פינת אוכל',    ga: '1/1/4', type: 'dim',     on: true,  val: 60, kelvin: 3200, color: 'amber' },
+    { label: 'תריס ויטרינה', ga: '2/1/1', type: 'shutter', on: true,  val: 35, color: 'blue' },
+    { label: 'וילון סלון',   ga: '2/1/2', type: 'shutter', on: false, val: 0,  color: 'blue' },
+    { label: 'תרחיש ערב',    ga: '5/0/1', type: 'scene',   on: false, val: 0,  color: 'amber' },
+    { label: 'כיבוי חדר',    ga: '1/0/0', type: 'alloff',  on: false, val: 0,  color: 'blue' },
+  ],
+  climate: {
+    power: true,
+    modeIdx: 0,
+    modes: [
+      { name: 'קירור', color: 'var(--sc-cool)', led: 'blue',  knx: 'Cool (3)' },
+      { name: 'חימום', color: 'var(--sc-heat)', led: 'coral', knx: 'Heat (1)' },
+      { name: 'אוורור', color: 'var(--sc-green)', led: 'green', knx: 'Fan (9)' }
+    ],
+    target: 21.5,
+    fanIdx: 0,
+    fans: ['אוטו', 'נמוך', 'בינוני', 'גבוה']
+  },
+  media: {
+    playing: true,
+    muted: false,
+    vol: 45,
+    speakerIdx: 0,
+    speakers: ['סלון · Sonos', 'מטבח · Era 100', 'מרפסת · Amp', 'כל הבית'],
+    trackIdx: 0,
+    elapsed: 102,
+    tracks: [
+      { title: 'ממעמקים', artist: 'הפרויקט של עידן רייכל', dur: 234, g1: '#1a436e', g2: '#d98824', sym: '☀' },
+      { title: 'Instant Crush', artist: 'Daft Punk · Julian Casablancas', dur: 337, g1: '#202226', g2: '#c24646', sym: '◈' },
+      { title: 'עוף גוזל', artist: 'אריק איינשטיין', dur: 278, g1: '#1e5443', g2: '#6ab87b', sym: '♪' },
+      { title: 'סיגפו', artist: 'בית הבובות', dur: 248, g1: '#43255e', g2: '#cf703c', sym: '✦' }
+    ]
+  },
+  scenes: [
+    { label: 'בוקר טוב',  ga: '5/0/2', active: false, icon: 'sun' },
+    { label: 'אירוח',     ga: '5/0/3', active: true,  icon: 'spark' },
+    { label: 'קולנוע',    ga: '5/0/4', active: false, icon: 'film' },
+    { label: 'יציאה',     ga: '5/0/5', active: false, icon: 'door' },
+    { label: 'לילה טוב',  ga: '5/0/6', active: false, icon: 'moon' },
+    { label: 'מצב ניקיון',ga: 'LOCAL', active: false, icon: 'lock', isLock: true },
+    { label: 'שבת',       ga: '5/0/8', active: false, icon: 'star' },
+    { label: 'אבטחה',     ga: '5/0/9', active: false, icon: 'shield' },
+  ]
+};
+
+let audioCtx = null;
+function playClick(pitch = 960) {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = 'triangle';
+    o.frequency.setValueAtTime(pitch, audioCtx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(180, audioCtx.currentTime + 0.022);
+    g.gain.setValueAtTime(0.05, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.025);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + 0.028);
+  } catch (e) {}
+}
+function playChime() {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    [659.25, 523.25].forEach((freq, idx) => {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      const t = audioCtx.currentTime + idx * 0.24;
+      o.type = 'sine'; o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(0.08, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(t); o.stop(t + 0.48);
+    });
+  } catch (e) {}
+}
+
+function logBus(kind, target, payload) {
+  const box = document.getElementById('bus-log');
+  const ts = new Date().toTimeString().slice(0, 8);
+  const cls = kind === 'KNX' ? 'log-knx' : kind === 'MA/HA' ? 'log-ha' : 'log-sns';
+  const row = document.createElement('div');
+  row.className = 'log-line';
+  row.innerHTML = `<span class="log-ts">${ts}</span><span class="${cls}">[${kind}]</span> ${target} → ${payload}`;
+  box.prepend(row);
+  while (box.children.length > 36) box.lastChild.remove();
+  if (kind === 'KNX') {
+    const p = document.getElementById('knx-dot');
+    p.classList.add('tx');
+    setTimeout(() => p.classList.remove('tx'), 200);
+  }
+}
+function clearLog() { document.getElementById('bus-log').innerHTML = ''; }
+
+function svgIcon(name) {
+  const p = {
+    bulb: '<path d="M9 18h6M10 21.5h4M12 2.5a6.5 6.5 0 0 0-3.8 11.8V16h7.6v-1.7A6.5 6.5 0 0 0 12 2.5z"/>',
+    shutter: '<rect x="3.5" y="3.5" width="17" height="17" rx="1.5"/><path d="M3.5 8h17M3.5 12h17M3.5 16h17"/>',
+    spark: '<path d="M12 3l2 6 6 3-6 2.5L12 21l-2-6.5L4 12l6-3z"/>',
+    power: '<path d="M18.36 6.64a9 9 0 1 1-12.73 0M12 2.5v9.5"/>',
+    sun: '<circle cx="12" cy="12" r="3.8"/><path d="M12 2.5v2M12 19.5v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2.5 12h2M19.5 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    moon: '<path d="M20.5 12.8A8.5 8.5 0 1 1 11.2 3.5a6.8 6.8 0 0 0 9.3 9.3z"/>',
+    film: '<rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M7.5 4.5v15M16.5 4.5v15M3 12h18"/>',
+    door: '<path d="M9 20.5H5a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2h4M15.5 16.5l4.5-4.5-4.5-4.5M20 12H9"/>',
+    lock: '<rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/>',
+    star: '<polygon points="12 2.5 14.9 9 21.5 9.5 16.5 13.8 18 20.5 12 17 6 20.5 7.5 13.8 2.5 9.5 9.1 9"/>',
+    shield: '<path d="M12 21.5s7.5-3.8 7.5-9.5V5.5L12 2.5 4.5 5.5V12c0 5.7 7.5 9.5 7.5 9.5z"/>'
+  };
+  return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">${p[name] || p.bulb}</svg>`;
+}
+
+/* =========================================================
+   PHYSICAL KEYS + LED SLITS
+   ========================================================= */
+let holdTimer = null, holdInterval = null, didHold = false, lockTimer = null;
+
+function buildPhysicalKeys() {
+  const perSide = state.keys / 2;
+  const colR = document.getElementById('col-right');
+  const colL = document.getElementById('col-left');
+  colR.innerHTML = ''; colL.innerHTML = '';
+  for (let i = 0; i < perSide; i++) {
+    colR.appendChild(makeKeyBtn('right', i));
+    colL.appendChild(makeKeyBtn('left', i));
+  }
+  updateLedSlits();
+}
+
+function makeKeyBtn(side, idx) {
+  const btn = document.createElement('button');
+  btn.className = 'tactile-key';
+  btn.innerHTML = `<span class="led-slit" id="led-${side}-${idx}"></span>`;
+  btn.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    if (lockTimer) return;
+    if (state.wake !== 'active') { setWakeMode('active'); return; }
+    btn.classList.add('pressed');
+    playClick(980);
+    didHold = false;
+    holdTimer = setTimeout(() => {
+      didHold = true;
+      handleKeyHold(side, idx);
+      holdInterval = setInterval(() => handleKeyHold(side, idx), 120);
+    }, 380);
+  });
+  const end = () => {
+    btn.classList.remove('pressed');
+    clearTimeout(holdTimer); clearInterval(holdInterval);
+    if (!didHold && !lockTimer && state.wake === 'active') handleKeyShort(side, idx);
+    didHold = false;
+  };
+  btn.addEventListener('pointerup', end);
+  btn.addEventListener('pointerleave', () => { btn.classList.remove('pressed'); clearTimeout(holdTimer); clearInterval(holdInterval); });
+  return btn;
+}
+
+function getKeyLedClass(side, idx) {
+  if (state.wake === 'sleep') return '';
+  if (document.getElementById('ov-doorbell').classList.contains('show')) {
+    return side === 'right' ? 'led-green' : 'led-coral';
+  }
+  if (state.page === 0) {
+    const it = state.lights[side === 'right' ? idx : 4 + idx];
+    if (!it) return 'led-dim';
+    if (it.type === 'shutter') return it.val > 0 ? 'led-blue' : 'led-dim';
+    return it.on ? (it.color === 'blue' ? 'led-blue' : 'led-amber') : 'led-dim';
+  }
+  if (state.page === 1) {
+    const m = state.climate.modes[state.climate.modeIdx];
+    if (side === 'right' && idx <= 1) return state.climate.power ? `led-${m.led}` : 'led-dim';
+    return state.climate.power ? 'led-blue' : 'led-dim';
+  }
+  if (state.page === 2) {
+    if (side === 'right' && idx === 0) return state.media.playing ? 'led-green' : 'led-dim';
+    if (side === 'left' && idx === 2) return state.media.muted ? 'led-coral' : 'led-dim';
+    return 'led-blue';
+  }
+  if (state.page === 3) {
+    const sc = state.scenes[side === 'right' ? idx : 4 + idx];
+    return sc && sc.active ? 'led-amber' : 'led-dim';
+  }
+  return 'led-dim';
+}
+
+function updateLedSlits() {
+  const perSide = state.keys / 2;
+  for (let i = 0; i < perSide; i++) {
+    ['right', 'left'].forEach(side => {
+      const el = document.getElementById(`led-${side}-${i}`);
+      if (el) el.className = 'led-slit ' + getKeyLedClass(side, i);
+    });
+  }
+}
+
+function handleKeyShort(side, idx) {
+  if (document.getElementById('ov-doorbell').classList.contains('show')) {
+    if (side === 'right') unlockGate(); else closeOverlays();
+    return;
+  }
+  closeOverlays();
+
+  if (state.page === 0) {
+    const itemIdx = side === 'right' ? idx : 4 + idx;
+    const it = state.lights[itemIdx];
+    if (!it) return;
+    if (it.type === 'dim') {
+      it.on = !it.on;
+      if (it.on && it.val === 0) it.val = 70;
+      logBus('KNX', it.ga, `${it.label}: ${it.on ? it.val + '% (ON)' : 'OFF'} [DPT 1.001]`);
+    } else if (it.type === 'sw') {
+      it.on = !it.on;
+      logBus('KNX', it.ga, `${it.label}: ${it.on ? 'ON' : 'OFF'} [DPT 1.001]`);
+    } else if (it.type === 'shutter') {
+      it.val = it.val >= 80 ? 0 : Math.min(100, it.val + 25);
+      it.on = it.val > 0;
+      logBus('KNX', it.ga, `${it.label}: ${it.val}% [DPT 5.001]`);
+    } else if (it.type === 'scene') {
+      it.on = true;
+      state.lights[0].on = true; state.lights[0].val = 30;
+      state.lights[1].on = true; state.lights[1].val = 20;
+      state.lights[2].on = true;
+      state.lights[4].val = 100; state.lights[4].on = true;
+      logBus('KNX', it.ga, 'Scene Evening (#1) [DPT 18.001]');
+      setTimeout(() => { it.on = false; renderLights(); updateLedSlits(); }, 800);
+    } else if (it.type === 'alloff') { triggerSlap(); return; }
+    renderLights(itemIdx); updateLedSlits();
+  } else if (state.page === 1) {
+    if (side === 'right') {
+      if (idx === 0) toggleAcPower();
+      else if (idx === 1) cycleAcMode();
+      else if (idx === 2) cycleFan();
+    } else {
+      if (idx === 0) stepTargetTemp(0.5);
+      else if (idx === 1) stepTargetTemp(-0.5);
+      else if (idx === 2) cycleFan();
+    }
+    updateLedSlits();
+  } else if (state.page === 2) {
+    if (side === 'right') {
+      if (idx === 0) togglePlay();
+      else if (idx === 1) stepTrack(1);
+      else if (idx === 2) stepTrack(-1);
+      else nextSpeaker();
+    } else {
+      if (idx === 0) stepVol(5);
+      else if (idx === 1) stepVol(-5);
+      else if (idx === 2) toggleMute();
+      else nextSpeaker();
+    }
+    updateLedSlits();
+  } else if (state.page === 3) {
+    activateScene(side === 'right' ? idx : 4 + idx);
+  }
+}
+
+function handleKeyHold(side, idx) {
+  if (state.page === 0) {
+    const itemIdx = side === 'right' ? idx : 4 + idx;
+    const it = state.lights[itemIdx];
+    if (!it) return;
+    if (it.type === 'dim') {
+      it.on = true;
+      it.val = (it.val + 10) > 100 ? 10 : it.val + 10;
+      logBus('KNX', it.ga, `${it.label} → ${it.val}% [DPT 3.007]`);
+      renderLights(itemIdx); updateLedSlits();
+    } else if (it.type === 'shutter') {
+      it.val = (it.val + 10) > 100 ? 0 : it.val + 10;
+      it.on = it.val > 0;
+      logBus('KNX', it.ga, `${it.label} → ${it.val}% [DPT 5.001]`);
+      renderLights(itemIdx); updateLedSlits();
+    }
+  } else if (state.page === 2 && side === 'left') {
+    if (idx === 0) stepVol(5);
+    if (idx === 1) stepVol(-5);
+  }
+}
+
+/* =========================================================
+   RENDER PAGES
+   ========================================================= */
+function renderLights(flashIdx = -1) {
+  const grid = document.getElementById('grid-lights');
+  const perSide = state.keys / 2;
+  grid.innerHTML = '';
+  grid.style.gridTemplateRows = `repeat(${perSide}, 1fr)`;
+
+  for (let row = 0; row < perSide; row++) {
+    [row, 4 + row].forEach((idx, colPos) => {
+      const it = state.lights[idx];
+      const div = document.createElement('div');
+      const isWarm = it.on && it.color === 'amber';
+      const isBlue = (it.type === 'shutter' && it.val > 0) || (it.on && it.color === 'blue');
+      const isLast = row === perSide - 1;
+      div.className = `arch-cell ${colPos === 0 ? 'align-r' : 'align-l'} ${isLast ? 'last-row' : ''} ${isWarm ? 'on-warm' : isBlue ? 'on-blue' : ''} ${flashIdx === idx ? 'flash' : ''}`;
+
+      const ico = it.type === 'shutter' ? 'shutter' : it.type === 'scene' ? 'spark' : it.type === 'alloff' ? 'power' : 'bulb';
+      const valText = it.type === 'dim' ? (it.on ? `${it.val}%` : '')
+                    : it.type === 'shutter' ? (it.val === 0 ? 'פתוח' : `${it.val}%`)
+                    : '';
+      const barPct = it.type === 'dim' ? (it.on ? it.val : 0) : it.type === 'shutter' ? it.val : -1;
+
+      div.innerHTML = `
+        <div class="cell-row-top">
+          <span class="cell-icon">${svgIcon(ico)}</span>
+          <span class="cell-val">${valText}</span>
+        </div>
+        <div class="cell-title">${it.label}</div>
+        ${barPct > 0 ? `<div class="cell-hairline-bar"><div class="cell-hairline-fill" style="width:${barPct}%"></div></div>` : ''}`;
+
+      /* Touching a dimmer or shutter row opens sleek dedicated Touch Sheet! */
+      div.onclick = () => {
+        playClick(820);
+        if (it.type === 'dim') openDimmerOverlay(idx);
+        else if (it.type === 'shutter') openShutterOverlay(idx);
+        else handleKeyShort(colPos === 0 ? 'right' : 'left', row);
+      };
+      grid.appendChild(div);
+    });
+  }
+}
+
+function renderClimate() {
+  const c = state.climate, m = c.modes[c.modeIdx];
+  const pct = Math.max(0, Math.min(1, (c.target - 16) / 12));
+  const arc = document.getElementById('dial-arc');
+  arc.style.strokeDashoffset = (329.9 * (1 - pct)).toFixed(1);
+  arc.style.stroke = c.power ? m.color : 'var(--sc-inactive)';
+  const lbl = document.getElementById('clm-mode-lbl');
+  lbl.textContent = c.power ? m.name : 'כבוי';
+  lbl.style.color = c.power ? m.color : 'var(--sc-muted)';
+  document.getElementById('clm-target').textContent = `${c.target.toFixed(1)}°`;
+  document.getElementById('clm-fan-txt').textContent = c.fans[c.fanIdx];
+  const fanIco = document.getElementById('clm-fan-icon');
+  fanIco.classList.toggle('paused', !c.power);
+  fanIco.classList.toggle('fast', c.power && c.fanIdx === 3);
+  const pwr = document.getElementById('clm-pwr-txt');
+  pwr.textContent = c.power ? 'פועל' : 'כבוי';
+  pwr.style.color = c.power ? m.color : 'var(--sc-muted)';
+}
+function stepTargetTemp(d) {
+  state.climate.power = true;
+  state.climate.target = Math.max(16, Math.min(28, +(state.climate.target + d).toFixed(1)));
+  logBus('KNX', '3/0/1', `Setpoint → ${state.climate.target.toFixed(1)}°C [DPT 9.001]`);
+  renderClimate();
+}
+function toggleAcPower() {
+  state.climate.power = !state.climate.power;
+  logBus('KNX', '3/0/0', `VRF Power → ${state.climate.power ? 'ON' : 'OFF'}`);
+  renderClimate(); updateLedSlits();
+}
+function cycleAcMode() {
+  state.climate.power = true;
+  state.climate.modeIdx = (state.climate.modeIdx + 1) % state.climate.modes.length;
+  logBus('KNX', '3/0/2', `HVAC Mode → ${state.climate.modes[state.climate.modeIdx].knx}`);
+  renderClimate();
+}
+function cycleFan() {
+  state.climate.power = true;
+  state.climate.fanIdx = (state.climate.fanIdx + 1) % state.climate.fans.length;
+  logBus('KNX', '3/0/3', `Fan → ${state.climate.fans[state.climate.fanIdx]}`);
+  renderClimate();
+}
+
+function fmtTime(sec) { const m = Math.floor(sec / 60), s = Math.floor(sec % 60); return `${m}:${s < 10 ? '0' : ''}${s}`; }
+function renderMedia() {
+  const m = state.media, tr = m.tracks[m.trackIdx];
+  document.getElementById('ma-speaker').textContent = m.speakers[m.speakerIdx];
+  document.getElementById('ma-title').textContent = tr.title;
+  document.getElementById('ma-artist').textContent = tr.artist;
+  document.getElementById('ma-elapsed').textContent = fmtTime(m.elapsed);
+  document.getElementById('ma-duration').textContent = fmtTime(tr.dur);
+  document.getElementById('ma-progress-fill').style.width = `${(m.elapsed / tr.dur) * 100}%`;
+  const art = document.getElementById('ma-art');
+  art.style.background = `linear-gradient(135deg, ${tr.g1} 0%, ${tr.g2} 100%)`;
+  art.classList.toggle('playing', m.playing);
+  art.innerHTML = `<div style="font-size:36px;color:rgba(255,255,255,0.88)">${m.playing ? tr.sym : '▶'}</div>`;
+  document.getElementById('ma-eq').classList.toggle('paused', !m.playing);
+  document.getElementById('ma-vol-fill').style.width = `${m.muted ? 0 : m.vol}%`;
+  document.getElementById('ma-vol-txt').textContent = m.muted ? 'MUTE' : `${m.vol}%`;
+  document.getElementById('ma-vol-icon').textContent = m.muted || m.vol === 0 ? '🔇' : '🔊';
+}
+function togglePlay() { state.media.playing = !state.media.playing; logBus('MA/HA', 'media_player.salon', state.media.playing ? 'media_play' : 'media_pause'); renderMedia(); updateLedSlits(); }
+function stepTrack(d) {
+  state.media.trackIdx = (state.media.trackIdx + d + state.media.tracks.length) % state.media.tracks.length;
+  state.media.elapsed = 0; state.media.playing = true;
+  logBus('MA/HA', 'media_player.salon', `${d > 0 ? 'next' : 'prev'} → "${state.media.tracks[state.media.trackIdx].title}"`);
+  renderMedia(); updateLedSlits();
+}
+function stepVol(d) { state.media.muted = false; state.media.vol = Math.max(0, Math.min(100, state.media.vol + d)); logBus('MA/HA', 'media_player.salon', `volume → ${state.media.vol}%`); renderMedia(); updateLedSlits(); }
+function toggleMute() { state.media.muted = !state.media.muted; logBus('MA/HA', 'media_player.salon', `mute → ${state.media.muted}`); renderMedia(); updateLedSlits(); }
+function nextSpeaker() { state.media.speakerIdx = (state.media.speakerIdx + 1) % state.media.speakers.length; logBus('MA/HA', 'target_speaker', state.media.speakers[state.media.speakerIdx]); renderMedia(); }
+
+function renderScenes() {
+  const grid = document.getElementById('grid-scenes');
+  const perSide = state.keys / 2;
+  grid.innerHTML = '';
+  grid.style.gridTemplateRows = `repeat(${perSide}, 1fr)`;
+  for (let row = 0; row < perSide; row++) {
+    [row, 4 + row].forEach((idx, colPos) => {
+      const sc = state.scenes[idx];
+      const div = document.createElement('div');
+      div.className = `arch-cell ${colPos === 0 ? 'align-r' : 'align-l'} ${row === perSide - 1 ? 'last-row' : ''} ${sc.active ? 'on-warm' : 'always-bright'}`;
+      div.innerHTML = `
+        <div class="cell-row-top">
+          <span class="cell-icon">${svgIcon(sc.icon)}</span>
+          <span class="cell-val">${sc.active ? '●' : ''}</span>
+        </div>
+        <div class="cell-title">${sc.label}</div>`;
+      div.onclick = () => { playClick(860); activateScene(idx); };
+      grid.appendChild(div);
+    });
+  }
+}
+function activateScene(idx) {
+  const sc = state.scenes[idx];
+  if (sc && sc.isLock) { startCleaningLock(); return; }
+  state.scenes.forEach((s, i) => s.active = (i === idx));
+  logBus('KNX', sc.ga, `Scene "${sc.label}" [DPT 18.001]`);
+  renderScenes(); updateLedSlits();
+}
+
+/* =========================================================
+   TOUCH DETAIL OVERLAYS (CCT Dimmer / Shutter / Gate Intercom / Lock)
+   ========================================================= */
+function closeOverlays() {
+  ['ov-dimmer', 'ov-shutter', 'ov-doorbell'].forEach(id => document.getElementById(id).classList.remove('show'));
+  state.activeOverlayIdx = -1;
+  updateLedSlits();
+}
+
+function openDimmerOverlay(idx) {
+  closeOverlays();
+  state.activeOverlayIdx = idx;
+  const it = state.lights[idx];
+  document.getElementById('ov-dim-title').textContent = it.label;
+  syncDimmerOverlay();
+  document.getElementById('ov-dimmer').classList.add('show');
+}
+function syncDimmerOverlay() {
+  const it = state.lights[state.activeOverlayIdx];
+  if (!it) return;
+  const pct = it.on ? it.val : 0;
+  document.getElementById('dim-pillar-fill').style.height = `${pct}%`;
+  document.getElementById('ov-dim-pct').textContent = `${pct}%`;
+  const kPct = Math.max(0, Math.min(1, (6500 - (it.kelvin || 3000)) / 3800));
+  document.getElementById('cct-thumb').style.top = `${Math.round(kPct * 92)}%`;
+  document.getElementById('ov-dim-kelvin').textContent = `${it.kelvin || 3000}K`;
+}
+
+function openShutterOverlay(idx) {
+  closeOverlays();
+  state.activeOverlayIdx = idx;
+  const it = state.lights[idx];
+  document.getElementById('ov-sh-title').textContent = it.label;
+  syncShutterOverlay();
+  document.getElementById('ov-shutter').classList.add('show');
+}
+function syncShutterOverlay() {
+  const it = state.lights[state.activeOverlayIdx];
+  if (!it) return;
+  document.getElementById('shutter-curtain').style.height = `${it.val}%`;
+  document.getElementById('ov-sh-pct').textContent = `${it.val}%`;
+}
+function setActiveShutter(val) {
+  const it = state.lights[state.activeOverlayIdx];
+  if (!it) return;
+  it.val = val; it.on = val > 0;
+  syncShutterOverlay(); renderLights(); updateLedSlits();
+  logBus('KNX', it.ga, `${it.label} → ${val}% [DPT 5.001]`);
+}
+
+function triggerDoorbell() {
+  if (state.wake !== 'active') setWakeMode('active');
+  closeOverlays();
+  playChime();
+  document.getElementById('ov-doorbell').classList.add('show');
+  logBus('MA/HA', 'binary_sensor.front_gate', 'Doorbell Ring → Snapshot + Speaker Chime');
+  updateLedSlits();
+}
+function unlockGate() {
+  playClick(1200);
+  logBus('KNX', '6/0/1 (Gate Strike)', 'OPEN PULSE 2s [DPT 1.001]');
+  closeOverlays();
+}
+
+function startCleaningLock() {
+  closeOverlays();
+  let sec = 15;
+  const el = document.getElementById('st-lock');
+  document.getElementById('lock-sec').textContent = `${sec}s`;
+  el.classList.add('show');
+  logBus('SENSOR', 'Child / Clean Lock', 'Buttons & Touch locked for 15s');
+  clearInterval(lockTimer);
+  lockTimer = setInterval(() => {
+    sec--;
+    document.getElementById('lock-sec').textContent = `${sec}s`;
+    if (sec <= 0) cancelLock();
+  }, 1000);
+}
+function cancelLock() {
+  clearInterval(lockTimer); lockTimer = null;
+  document.getElementById('st-lock').classList.remove('show');
+}
+
+/* =========================================================
+   NAVIGATION & GLOBAL CONTROLS
+   ========================================================= */
+const PAGE_SUBS = ['תאורה', 'מיזוג', 'מדיה', 'תרחישים'];
+function goPage(newPage, dir = 1) {
+  if (state.wake !== 'active') setWakeMode('active');
+  closeOverlays();
+  newPage = (newPage + 4) % 4;
+  if (newPage === state.page) return;
+  const oldEl = document.getElementById(`page-${state.page}`);
+  const newEl = document.getElementById(`page-${newPage}`);
+  oldEl.classList.remove('active');
+  oldEl.classList.add(dir > 0 ? 'exit-left' : 'exit-right');
+  newEl.style.transition = 'none';
+  newEl.classList.remove('exit-left', 'exit-right', 'active');
+  newEl.style.transform = `translateX(${dir > 0 ? 240 : -240}px)`;
+  void newEl.offsetWidth;
+  newEl.style.transition = ''; newEl.style.transform = '';
+  newEl.classList.add('active');
+  setTimeout(() => oldEl.classList.remove('exit-left', 'exit-right'), 380);
+  state.page = newPage;
+  document.getElementById('hdr-page-sub').textContent = PAGE_SUBS[newPage];
+  document.getElementById('cap-page').textContent = `${newPage + 1} / 4`;
+  for (let i = 0; i < 4; i++) document.getElementById(`nav-${i}`).classList.toggle('active', i === newPage);
+  renderPageDots(); updateLedSlits();
+}
+
+function renderPageDots() {
+  const box = document.getElementById('page-dots');
+  box.innerHTML = '';
+  for (let i = 0; i < 4; i++) {
+    const d = document.createElement('span');
+    d.className = 'page-dot' + (i === state.page ? ' active' : '');
+    d.onclick = () => { playClick(1100); goPage(i, i > state.page ? 1 : -1); };
+    box.appendChild(d);
+  }
+}
+
+function setFinish(f) {
+  state.finish = f;
+  const fr = document.getElementById('fenix-frame');
+  fr.classList.toggle('finish-white', f === 'white');
+  fr.classList.toggle('finish-black', f === 'black');
+  document.getElementById('btn-white').classList.toggle('active', f === 'white');
+  document.getElementById('btn-black').classList.toggle('active', f === 'black');
+  if (f === 'black' && state.theme === 'day') setTheme('night', false);
+  if (f === 'white' && state.theme === 'night') setTheme('day', false);
+}
+function setTheme(t, manual = false) {
+  state.theme = t;
+  document.getElementById('lvgl-screen').classList.toggle('theme-day', t === 'day');
+  document.getElementById('lvgl-screen').classList.toggle('theme-night', t === 'night');
+  document.getElementById('fenix-frame').classList.toggle('ui-day', t === 'day');
+  document.body.classList.toggle('stage-dark', t === 'night');
+  document.getElementById('btn-day').classList.toggle('active', t === 'day');
+  document.getElementById('btn-night').classList.toggle('active', t === 'night');
+  if (manual) {
+    const lux = t === 'day' ? 320 : 12;
+    document.getElementById('lux-slider').value = lux;
+    document.getElementById('lux-val').textContent = `${lux} lux`;
+    logBus('KNX', '0/0/10', `Day/Night → ${t === 'day' ? 'Daylight White' : 'Night Obsidian'}`);
+  }
+}
+function onLuxSlide(val) {
+  document.getElementById('lux-val').textContent = `${val} lux`;
+  const t = Number(val) < 60 ? 'night' : 'day';
+  if (t !== state.theme) { setTheme(t, false); logBus('SENSOR', 'APDS-9960 ALS', `${val} lux → Auto ${t}`); }
+}
+function setKeys(n) {
+  state.keys = n;
+  document.getElementById('btn-s6').classList.toggle('active', n === 6);
+  document.getElementById('btn-s8').classList.toggle('active', n === 8);
+  document.getElementById('cap-sku').textContent = `S${n} • 92×92×9.8 mm`;
+  buildPhysicalKeys(); renderLights(); renderScenes();
+}
+function setWakeMode(mode) {
+  state.wake = mode;
+  closeOverlays();
+  ['sleep', 'ambient', 'active'].forEach(m => document.getElementById(`wk-${m}`).classList.toggle('active', m === mode));
+  document.getElementById('st-sleep').classList.toggle('show', mode === 'sleep');
+  document.getElementById('st-ambient').classList.toggle('show', mode === 'ambient');
+  if (mode === 'sleep') logBus('SENSOR', 'HMMD 24GHz', 'Room Empty → KNX 4/1/1 = 0');
+  if (mode === 'ambient') logBus('SENSOR', 'HMMD 24GHz', 'Presence → Ambient Clock/Weather');
+  if (mode === 'active') logBus('SENSOR', 'APDS-9960', 'Hand Approach → Full Wake');
+  updateLedSlits();
+}
+function gestureSwipe(d) { playClick(1240); logBus('SENSOR', 'APDS-9960', 'Touchless Swipe → Page Flip'); goPage(state.page + d, d); }
+function triggerSlap() {
+  playClick(420); closeOverlays();
+  if (state.wake !== 'active') setWakeMode('active');
+  state.lights.forEach(it => { if (it.type === 'dim' || it.type === 'sw') it.on = false; });
+  renderLights(); updateLedSlits();
+  logBus('KNX', '1/0/0 (Slap ≥3 keys)', 'Living Room All Lights OFF');
+  const el = document.getElementById('st-slap');
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 1350);
+}
+function togglePitchMode() { document.body.classList.toggle('pitch-mode'); }
+
+/* Drag & Click Bindings for Touch Overlays */
+function bindVerticalScrub(el, onRatio) {
+  let down = false;
+  const handle = (e) => {
+    const r = el.getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
+    onRatio(ratio);
+  };
+  el.addEventListener('pointerdown', (e) => { down = true; el.setPointerCapture(e.pointerId); handle(e); });
+  el.addEventListener('pointermove', (e) => { if (down) handle(e); });
+  el.addEventListener('pointerup', () => { down = false; });
+}
+
+bindVerticalScrub(document.getElementById('dim-pillar'), (r) => {
+  const it = state.lights[state.activeOverlayIdx];
+  if (!it) return;
+  const pct = Math.round((1 - r) * 100);
+  it.val = pct; it.on = pct > 0;
+  syncDimmerOverlay(); renderLights(); updateLedSlits();
+  logBus('KNX', it.ga, `${it.label} → ${pct}% [DPT 5.001]`);
+});
+bindVerticalScrub(document.getElementById('cct-pillar'), (r) => {
+  const it = state.lights[state.activeOverlayIdx];
+  if (!it) return;
+  it.kelvin = Math.round((6500 - r * 3800) / 100) * 100;
+  syncDimmerOverlay();
+  logBus('KNX', it.ga + ' (CCT)', `${it.label} → ${it.kelvin}K [DPT 7.600]`);
+});
+bindVerticalScrub(document.getElementById('shutter-window'), (r) => {
+  const it = state.lights[state.activeOverlayIdx];
+  if (!it) return;
+  const pct = Math.round(r * 100);
+  it.val = pct; it.on = pct > 0;
+  syncShutterOverlay(); renderLights(); updateLedSlits();
+  logBus('KNX', it.ga, `${it.label} → ${pct}% [DPT 5.001]`);
+});
+
+document.getElementById('page-pill').addEventListener('click', () => { playClick(1120); goPage(state.page + 1, 1); });
+document.getElementById('climate-dial').addEventListener('click', (e) => {
+  const r = e.currentTarget.getBoundingClientRect();
+  stepTargetTemp((e.clientX - r.left) > r.width / 2 ? 0.5 : -0.5);
+  playClick(880);
+});
+document.getElementById('ma-scrub').addEventListener('click', (e) => {
+  const r = e.currentTarget.getBoundingClientRect();
+  state.media.elapsed = Math.round(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * state.media.tracks[state.media.trackIdx].dur);
+  renderMedia();
+});
+document.getElementById('ma-vol-bar').addEventListener('click', (e) => {
+  const r = e.currentTarget.getBoundingClientRect();
+  state.media.muted = false;
+  state.media.vol = Math.round(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * 100);
+  logBus('MA/HA', 'media_player.salon', `volume → ${state.media.vol}%`);
+  renderMedia();
+});
+
+setInterval(() => {
+  if (state.media.playing) {
+    state.media.elapsed = (state.media.elapsed + 1) % state.media.tracks[state.media.trackIdx].dur;
+    renderMedia();
+  }
+  const hhmm = new Date().toTimeString().slice(0, 5);
+  document.getElementById('amb-clock').textContent = hhmm;
+}, 1000);
+
+/* Support ?pitch=1 query param for clean integrator sharing! */
+if (new URLSearchParams(location.search).get('pitch') === '1') {
+  document.body.classList.add('pitch-mode');
+}
+
+buildPhysicalKeys(); renderLights(); renderClimate(); renderMedia(); renderScenes(); renderPageDots();
+logBus('KNX', '1.1.42 (FENIX S6)', 'NCN5121 TP-UART online · Native UTF-8 Hebrew');
+logBus('MA/HA', 'MQTT Sync', 'media_player.salon ("ממעמקים") + Gate Intercom ready');
+</script>
+</body>
+</html>
