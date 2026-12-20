@@ -351,10 +351,17 @@
     color: var(--sc-text);
   }
 
-  /* Clean Header (32 px) */
+  /* Clean 2-Line Architectural Top Info Bar (44 px) */
   .lv-header {
-    height: 32px;
-    padding: 4px 10px 0;
+    height: 44px;
+    padding: 5px 9px 4px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--sc-hairline);
+    background: var(--sc-bg);
+  }
+  .lv-hdr-row1 {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -364,31 +371,83 @@
     font-weight: 600;
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
+  }
+  .lv-page-chip {
+    font-size: 9.5px;
+    font-weight: 500;
+    color: var(--sc-muted);
+    background: var(--sc-off-icon-bg);
+    padding: 1px 6px;
+    border-radius: 99px;
   }
   .knx-dot {
     width: 5px; height: 5px;
     border-radius: 50%;
     background: var(--sc-green);
-    opacity: 0.7;
+    opacity: 0.75;
     transition: transform 0.15s ease, box-shadow 0.15s ease;
   }
   .knx-dot.tx { transform: scale(1.9); opacity: 1; box-shadow: 0 0 8px var(--sc-green); }
-  .lv-hdr-right {
+  .lv-clock-group {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--sc-text);
+    direction: ltr;
+  }
+  .hdr-presence-dot {
+    font-size: 9px;
+    color: var(--sc-green);
+    opacity: 0.85;
+  }
+
+  .lv-hdr-row2 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--sc-muted);
+    gap: 4px;
+  }
+  .hdr-sensors {
     display: flex;
     align-items: center;
     gap: 6px;
-    font-size: 12px;
-    color: var(--sc-muted);
     direction: ltr;
   }
-  .lv-hdr-right strong { font-weight: 600; color: var(--sc-text); }
+  .hdr-sensors span { display: inline-flex; align-items: center; gap: 2px; cursor: pointer; }
+  .hdr-sensors strong { color: var(--sc-text); font-weight: 600; }
+  .hdr-badges {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    direction: ltr;
+  }
+  .hdr-pill {
+    font-size: 9.5px;
+    font-weight: 600;
+    padding: 0 5px;
+    border-radius: 99px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    line-height: 15px;
+  }
+  .hdr-pill-ac { background: var(--sc-blue-bg); color: var(--sc-blue); }
+  .hdr-pill-ac.heat { background: rgba(239, 68, 68, 0.16); color: var(--sc-coral); }
+  .hdr-pill-ac.off { display: none; }
+  .hdr-pill-ma { background: rgba(34, 197, 94, 0.16); color: var(--sc-green); }
+  .hdr-pill-ma.off { display: none; }
 
-  /* Carousel Viewport (240 x 288) */
+  /* Carousel Viewport (240 x 276) */
   .lv-viewport {
     position: relative;
     width: 240px;
-    height: 288px;
+    height: 276px;
     overflow: hidden;
   }
   .lv-page {
@@ -826,15 +885,28 @@
             </div>
 
             <div class="lvgl-screen theme-day" id="lvgl-screen">
-              <!-- Minimal Header -->
+              <!-- Persistent Architectural Top Info Bar -->
               <div class="lv-header">
-                <div class="lv-room">
-                  <span class="knx-dot" id="knx-dot"></span>
-                  <span>סלון</span>
+                <div class="lv-hdr-row1">
+                  <div class="lv-room">
+                    <span class="knx-dot" id="knx-dot" title="KNX Bus"></span>
+                    <span>סלון</span>
+                    <span class="lv-page-chip" id="hdr-page-sub">תאורה</span>
+                  </div>
+                  <div class="lv-clock-group">
+                    <span class="hdr-presence-dot" id="hdr-presence" title="נוכחות בחדר (HMMD)">●</span>
+                    <span id="hdr-clock">19:42</span>
+                  </div>
                 </div>
-                <div class="lv-hdr-right">
-                  <strong>22.5°</strong>
-                  <span id="hdr-page-sub" style="direction:rtl">תאורה</span>
+                <div class="lv-hdr-row2">
+                  <div class="hdr-sensors">
+                    <span onclick="goPage(1)" title="טמפרטורה ולחות בחדר (BME680)"><strong>22.5°</strong> 48%</span>
+                    <span title="מזג אוויר בחוץ (HA)">☀ 24°</span>
+                  </div>
+                  <div class="hdr-badges">
+                    <span class="hdr-pill hdr-pill-ac" id="hdr-ac-pill" onclick="goPage(1)" title="סטטוס מזגן — לחץ למעבר">❄ 21.5°</span>
+                    <span class="hdr-pill hdr-pill-ma" id="hdr-ma-pill" onclick="goPage(2)" title="מוזיקה מתנגנת — לחץ למעבר">♪</span>
+                  </div>
                 </div>
               </div>
 
@@ -1413,6 +1485,10 @@ function renderClimate() {
   modeRail.querySelector('.rail-glyph').textContent = m.ico;
   document.getElementById('rc-fan').className = 'rail-slot ' + (c.power ? 'lit-blue' : '');
   document.getElementById('rc-quiet').className = 'rail-slot ' + (c.quiet ? 'lit-amber' : '');
+  const acPill = document.getElementById('hdr-ac-pill');
+  acPill.classList.toggle('off', !c.power);
+  acPill.classList.toggle('heat', c.modeIdx === 1);
+  acPill.textContent = `${m.ico} ${c.target.toFixed(1)}°`;
 }
 function stepTargetTemp(d) {
   state.climate.power = true;
@@ -1461,6 +1537,7 @@ function renderMedia() {
   document.getElementById('rm-play-ico').textContent = m.playing ? '⏸' : '▶';
   document.getElementById('rm-play-txt').textContent = m.playing ? 'השהה' : 'נגן';
   document.getElementById('rm-mute').className = 'rail-slot ' + (m.muted ? 'lit-coral' : '');
+  document.getElementById('hdr-ma-pill').classList.toggle('off', !m.playing);
 }
 function togglePlay() { state.media.playing = !state.media.playing; logBus('MA/HA', 'media_player.salon', state.media.playing ? 'media_play' : 'media_pause'); renderMedia(); updateLedSlits(); }
 function stepTrack(d) {
@@ -1625,6 +1702,7 @@ function setWakeMode(mode) {
   if (mode === 'sleep') logBus('SENSOR', 'HMMD 24GHz', 'Room Empty → KNX 4/1/1 = 0');
   if (mode === 'ambient') logBus('SENSOR', 'HMMD 24GHz', 'Presence → Ambient Clock/Weather');
   if (mode === 'active') logBus('SENSOR', 'APDS-9960', 'Hand Approach → Full Wake');
+  document.getElementById('hdr-presence').style.opacity = mode === 'sleep' ? '0.2' : '0.9';
   updateLedSlits();
 }
 function gestureSwipe(d) { playClick(1240); logBus('SENSOR', 'APDS-9960', 'Touchless Swipe → Page Flip'); goPage(state.page + d, d); }
@@ -1681,10 +1759,16 @@ document.getElementById('ma-vol-bar').addEventListener('click', (e) => {
   logBus('MA/HA', 'media_player.salon', `volume → ${state.media.vol}%`); renderMedia();
 });
 
+function syncClock() {
+  const hhmm = new Date().toTimeString().slice(0, 5);
+  document.getElementById('amb-clock').textContent = hhmm;
+  document.getElementById('hdr-clock').textContent = hhmm;
+}
 setInterval(() => {
   if (state.media.playing) { state.media.elapsed = (state.media.elapsed + 1) % state.media.tracks[state.media.trackIdx].dur; renderMedia(); }
-  document.getElementById('amb-clock').textContent = new Date().toTimeString().slice(0, 5);
+  syncClock();
 }, 1000);
+syncClock();
 
 if (new URLSearchParams(location.search).get('pitch') === '1') document.body.classList.add('pitch-mode');
 
