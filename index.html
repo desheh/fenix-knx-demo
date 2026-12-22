@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>FENIX MONOLITH — Interactive KNX Switch UI Demo (v5 Soft Bento · LVGL v9.6)</title>
+<title>FENIX MONOLITH — Interactive KNX Switch UI Demo (v6 Tailored Home · Rithum OS6)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,300..600,0..1,-50..200&display=swap" rel="stylesheet" />
@@ -17,6 +17,7 @@
     --panel-text: #111622;
     --panel-muted: #667085;
     --accent: #1a6fd4;
+    --brass: #c89b3c;
   }
   body.stage-dark {
     --bg-stage-grad: radial-gradient(circle at 38% 22%, #1b2029 0%, #10131a 65%, #07090d 100%);
@@ -35,7 +36,6 @@
     transition: background 0.45s ease, color 0.3s ease;
   }
 
-  /* Material Symbols Rounded */
   .ms {
     font-family: 'Material Symbols Rounded';
     font-weight: normal;
@@ -84,7 +84,6 @@
 
   /* =========================================================
      PHYSICAL FENIX MONOLITH SWITCH HARDWARE (92x92 mm)
-     Exact pixel-locked 1:1 alignment between keys & Bento rows!
      ========================================================= */
   .switch-stage {
     display: flex;
@@ -141,7 +140,6 @@
     box-shadow: inset 0 1px 1px rgba(255,235,210,0.20), inset 0 -1px 2px rgba(0,0,0,0.55);
   }
 
-  /* Inner height = 374 - 6 = 368 px */
   .fenix-inner {
     flex: 1;
     border-radius: 4px;
@@ -155,13 +153,6 @@
   }
   .fenix-frame.finish-white .fenix-inner { background: #d2d6dc; }
 
-  /*
-   * EXACT 0 px VERTICAL ALIGNMENT:
-   *   Glass top bezel (12px) + Screen Top Bar (26px) = 38px  --> key-col padding-top: 38px
-   *   Screen Middle Stage                            = 268px --> key-col buttons:     268px
-   *   Screen Bottom Bar (26px) + Glass bot (36px)    = 62px  --> key-col padding-bot: 62px
-   *   Total = 38 + 268 + 62 = 368px EXACT!
-   */
   .key-col {
     display: flex;
     flex-direction: column;
@@ -225,6 +216,7 @@
   .led-slit.led-blue  { background: #2589f5; box-shadow: 0 0 9px rgba(37, 137, 245, 0.95); }
   .led-slit.led-green { background: #22c55e; box-shadow: 0 0 9px rgba(34, 197, 94, 0.95); }
   .led-slit.led-coral { background: #ef4444; box-shadow: 0 0 9px rgba(239, 68, 68, 0.95); }
+  .led-slit.led-brass { background: #c89b3c; box-shadow: 0 0 8px rgba(200, 155, 60, 0.85); }
   .led-slit.led-sleep { background: transparent; box-shadow: none; }
   @keyframes progPulse {
     0%, 100% { background: #ef4444; box-shadow: 0 0 11px rgba(239, 68, 68, 0.98); opacity: 1; }
@@ -232,7 +224,6 @@
   }
   .led-slit.led-prog { animation: progPulse 0.9s ease-in-out infinite; }
 
-  /* Center Cover Glass */
   .glass-bay {
     position: relative;
     border-radius: 2px;
@@ -279,7 +270,7 @@
   .page-pill-btn:active { transform: translateX(-50%) scale(0.94); }
 
   /* =========================================================
-     EXACT 240x320 LVGL v9.6 DISPLAY — CONCEPT 1 SOFT BENTO
+     EXACT 240x320 LVGL v9.6 DISPLAY — v6 SOFT BENTO + RITHUM OS6
      ========================================================= */
   .lvgl-screen {
     width: 240px;
@@ -311,14 +302,16 @@
     --sc-track: #E1E6EF;
     --sc-amber: #C97D12;
     --sc-amber-pct: #A8640B;
+    --sc-brass: #B5852A;
     --sc-blue: #196FD6;
     --sc-blue-pct: #446489;
     --sc-cool: #196FD6;
-    --sc-heat: #DC4B30;
+    --sc-heat: #D95333;
     --sc-green: #149A60;
     --sc-coral: #D44731;
     --sc-dot-active: #111622;
     --sc-dot-idle: #CBD2DE;
+    --sc-grab: rgba(17, 22, 34, 0.16);
     background: var(--sc-bg);
     color: var(--sc-text);
   }
@@ -342,22 +335,39 @@
     --sc-track: #1F2633;
     --sc-amber: #F4A93A;
     --sc-amber-pct: #E0A244;
+    --sc-brass: #D4A74A;
     --sc-blue: #56A6FF;
     --sc-blue-pct: #8AB6E4;
     --sc-cool: #4DA3FF;
-    --sc-heat: #F56B56;
+    --sc-heat: #F07148;
     --sc-green: #22C97D;
     --sc-coral: #E8624D;
     --sc-dot-active: #F3F6FA;
     --sc-dot-idle: #2A3343;
+    --sc-grab: rgba(243, 246, 250, 0.22);
     background: var(--sc-bg);
     color: var(--sc-text);
   }
 
+  /* Subtle Rithum OS6 top pull-down grab handle (24x3 px) */
+  .top-grab-handle {
+    position: absolute;
+    top: 3px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 24px;
+    height: 3px;
+    border-radius: 99px;
+    background: var(--sc-grab);
+    pointer-events: none;
+    z-index: 5;
+  }
+
   /* Floating Borderless Top Bar (26 px) */
   .lv-header {
+    position: relative;
     height: 26px;
-    padding: 0 10px;
+    padding: 3px 10px 0;
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
@@ -407,14 +417,14 @@
   .lv-page {
     position: absolute; inset: 0;
     display: flex; flex-direction: column;
-    transition: transform 0.22s var(--ease-fenix), opacity 0.18s ease;
+    transition: transform 0.2s var(--ease-fenix), opacity 0.17s ease;
     opacity: 0; pointer-events: none;
   }
   .lv-page.active { transform: translateX(0); opacity: 1; pointer-events: auto; }
   .lv-page.exit-left { transform: translateX(-240px); opacity: 0; }
   .lv-page.exit-right { transform: translateX(240px); opacity: 0; }
 
-  /* Floating Borderless Bottom Bar (26 px) */
+  /* Floating Borderless Bottom Bar (26 px — Scalable Page Dots Kept!) */
   .lv-footer {
     height: 26px;
     padding: 0 10px;
@@ -452,7 +462,6 @@
 
   /* =========================================================
      CONCEPT 1 SOFT BENTO CARDS (Page 0 Lights & Page 3 Scenes)
-     Zero spreadsheet gridlines! Floating 13px rounded cards!
      ========================================================= */
   .bento-grid {
     flex: 1;
@@ -508,20 +517,25 @@
   .bento-card.on-blue .bento-ico { color: var(--sc-blue); }
   .bento-card.flash .bento-ico { transform: scale(1.18); }
 
-  .bento-pct {
-    font-size: 11.5px;
+  .bento-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 1px;
+    font-size: 11px;
     font-weight: 500;
     direction: ltr;
-    padding: 2px 5px;
+    padding: 2px 4px;
     border-radius: 6px;
-    transition: background 0.15s ease;
+    color: var(--sc-muted);
+    transition: background 0.15s ease, color 0.15s ease;
   }
-  .bento-card.on-warm .bento-pct { color: var(--sc-amber-pct); }
-  .bento-card.on-blue .bento-pct { color: var(--sc-blue-pct); }
-  .bento-pct:hover { background: rgba(128, 128, 128, 0.12); }
+  .bento-card.on-warm .bento-badge { color: var(--sc-amber-pct); }
+  .bento-card.on-blue .bento-badge { color: var(--sc-blue-pct); }
+  .bento-badge .chev { font-size: 13px; opacity: 0.72; }
+  .bento-badge.clickable:hover { background: rgba(128, 128, 128, 0.12); }
 
   .bento-lbl {
-    font-size: 13.5px;
+    font-size: 13px;
     font-weight: 400;
     color: var(--sc-off-lbl);
     line-height: 1.15;
@@ -537,7 +551,6 @@
     font-weight: 500;
   }
 
-  /* Integrated 3 px level bar flush near bottom of ON cards */
   .bento-bar-track {
     position: absolute;
     left: 10px; right: 10px; bottom: 5px;
@@ -604,14 +617,52 @@
   .pill-btn.ink-amber  { color: var(--sc-amber); }
   .pill-btn.ink-text   { color: var(--sc-text); }
 
-  /* Page 1 Climate Center Dial (matches 03_page1_climate_day.png) */
+  /* Page 1 Climate Center Dial (Summer VRF & Winter EcoDan) */
   .climate-center {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: space-between;
-    padding: 14px 0 8px;
+    padding: 2px 0 6px;
   }
+  .clm-top-bar {
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .clm-title-pill {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--sc-muted);
+    padding: 2px 9px;
+    border-radius: 99px;
+    background: var(--sc-card);
+    border: 1px solid var(--sc-card-border);
+  }
+  .winter-switch {
+    display: none;
+    background: var(--sc-card);
+    border: 1px solid var(--sc-card-border);
+    border-radius: 99px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .winter-switch.show { display: inline-flex; }
+  .w-seg {
+    border: none;
+    border-radius: 99px;
+    padding: 2px 9px;
+    font-family: var(--font-main);
+    font-size: 10.5px;
+    font-weight: 600;
+    background: transparent;
+    color: var(--sc-muted);
+    cursor: pointer;
+    transition: background 0.16s ease, color 0.16s ease;
+  }
+  .w-seg.active { background: var(--sc-heat); color: #fff; }
+
   .dial-box {
     position: relative;
     width: 132px; height: 132px;
@@ -627,41 +678,64 @@
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     padding-top: 8px; pointer-events: none;
   }
-  .dial-mode-row { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 500; color: var(--sc-cool); }
+  .dial-mode-row { display: inline-flex; align-items: center; gap: 3px; font-size: 10.5px; font-weight: 600; color: var(--sc-cool); }
   .dial-mode-row .ms { font-size: 14px; }
-  .dial-temp { font-size: 30px; font-weight: 500; letter-spacing: -0.03em; line-height: 1.08; direction: ltr; margin-top: 1px; }
-  .dial-sub { font-size: 10.5px; color: var(--sc-muted); margin-top: 2px; }
-  .clm-foot { font-size: 10.5px; color: var(--sc-muted); text-align: center; }
+  .dial-temp { font-size: 29px; font-weight: 500; letter-spacing: -0.03em; line-height: 1.08; direction: ltr; margin-top: 1px; }
+  .dial-sub { font-size: 10px; color: var(--sc-muted); margin-top: 2px; }
+  .clm-foot {
+    font-size: 10px; color: var(--sc-muted); text-align: center;
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  .flow-pill {
+    display: none;
+    padding: 1px 7px; border-radius: 99px;
+    background: var(--sc-warm-bg); border: 1px solid var(--sc-warm-border);
+    color: var(--sc-heat); font-weight: 600; font-size: 10px;
+  }
+  .flow-pill.show { display: inline-block; }
 
-  /* Page 2 Media Center (matches 04_page2_media_night.png — Icon-Only Side Rails!) */
+  /* Page 2 Media Center (Rithum OS6 Zone Switcher + Favorites + Brass Progress Bar) */
   .media-center {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: space-between;
-    padding: 2px 3px 4px;
+    padding: 2px 3px 3px;
     overflow: hidden;
   }
-  .speaker-pill {
+  .media-top-pills {
     width: 100%;
-    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .zone-pill, .fav-pill {
+    height: 23px;
     border-radius: 99px;
     background: var(--sc-card);
     border: 1px solid var(--sc-card-border);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    font-size: 11px;
+    gap: 3px;
+    font-family: var(--font-main);
+    font-size: 10.5px;
     font-weight: 500;
     color: var(--sc-text);
     cursor: pointer;
-    padding: 0 8px;
+    padding: 0 7px;
+    white-space: nowrap;
+    transition: background 0.15s ease, border-color 0.15s ease;
   }
-  .speaker-pill .ms { font-size: 14px; color: var(--sc-blue); }
+  .zone-pill { flex: 1; min-width: 0; }
+  .zone-pill .ms { font-size: 13px; color: var(--sc-blue); }
+  .fav-pill { color: var(--sc-brass); border-color: var(--sc-warm-border); background: var(--sc-warm-bg); padding: 0 6px; }
+  .fav-pill .ms { font-size: 12px; color: var(--sc-brass); }
+
   .album-card {
-    width: 92px; height: 92px;
-    border-radius: 18px;
+    width: 84px; height: 84px;
+    border-radius: 17px;
     background: var(--sc-card);
     border: 1px solid var(--sc-card-border);
     display: flex; align-items: center; justify-content: center;
@@ -670,32 +744,65 @@
   }
   .album-card.playing { transform: scale(1.02); }
   .album-disc {
-    width: 46px; height: 46px;
+    width: 44px; height: 44px;
     border-radius: 50%;
     background: var(--sc-card-soft);
     display: flex; align-items: center; justify-content: center;
-    color: var(--sc-blue);
+    color: var(--sc-brass);
   }
   .album-disc .ms { font-size: 22px; }
   .track-meta { text-align: center; width: 100%; }
-  .track-title { font-size: 15px; font-weight: 600; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .track-artist { font-size: 11.5px; color: var(--sc-muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .media-bars { width: 100%; display: flex; flex-direction: column; gap: 6px; direction: ltr; }
-  .scrub-bar { width: 100%; height: 4px; border-radius: 99px; background: var(--sc-track); overflow: hidden; cursor: pointer; }
-  .scrub-fill { height: 100%; background: var(--sc-blue); border-radius: 99px; transition: width 0.2s linear; }
-  .scrub-times { display: flex; justify-content: space-between; font-size: 10px; color: var(--sc-muted); margin-top: -2px; }
-  .vol-row { display: flex; align-items: center; gap: 6px; font-size: 10.5px; color: var(--sc-muted); }
-  .vol-row .ms { font-size: 15px; color: var(--sc-amber); cursor: pointer; }
-  .vol-row .scrub-fill { background: var(--sc-amber); transition: width 0.14s var(--ease-fenix); }
+  .track-title { font-size: 14.5px; font-weight: 600; line-height: 1.18; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .track-artist { font-size: 11px; color: var(--sc-muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .media-bars { width: 100%; display: flex; flex-direction: column; gap: 5px; direction: ltr; }
+
+  /* Rithum-style thin brass-gold progress bar with thumb */
+  .rithum-scrub {
+    position: relative;
+    width: 100%;
+    height: 10px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+  }
+  .rithum-scrub-track {
+    width: 100%;
+    height: 3px;
+    border-radius: 99px;
+    background: var(--sc-track);
+    overflow: hidden;
+  }
+  .rithum-scrub-fill {
+    height: 100%;
+    background: var(--sc-brass);
+    border-radius: 99px;
+    transition: width 0.2s linear;
+  }
+  .rithum-scrub-thumb {
+    position: absolute;
+    top: 50%;
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--sc-brass);
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 6px rgba(200, 155, 60, 0.55);
+    pointer-events: none;
+    transition: left 0.2s linear;
+  }
+  .scrub-times { display: flex; justify-content: space-between; font-size: 9.5px; color: var(--sc-muted); margin-top: -3px; }
+  .vol-row { display: flex; align-items: center; gap: 6px; font-size: 10px; color: var(--sc-muted); }
+  .vol-row .ms { font-size: 14px; color: var(--sc-amber); cursor: pointer; }
+  .vol-track { flex: 1; height: 3.5px; border-radius: 99px; background: var(--sc-track); overflow: hidden; cursor: pointer; }
+  .vol-fill { height: 100%; background: var(--sc-amber); border-radius: 99px; transition: width 0.14s var(--ease-fenix); }
 
   /* =========================================================
-     SOFT BENTO OVERLAYS (House Status, System Info, Dimmer, Shutter, Doorbell)
+     SOFT BENTO OVERLAYS
      ========================================================= */
   .lv-overlay {
     position: absolute; inset: 0; z-index: 12;
     background: var(--sc-bg);
     display: flex; flex-direction: column; justify-content: space-between;
-    padding: 10px 12px 12px;
+    padding: 10px 11px 11px;
     opacity: 0; pointer-events: none;
     transform: translateY(16px);
     transition: opacity 0.18s ease, transform 0.2s var(--ease-fenix);
@@ -704,7 +811,8 @@
 
   .ov-hdr {
     display: flex; align-items: center; justify-content: space-between;
-    font-size: 14.5px; font-weight: 600;
+    font-size: 14px; font-weight: 600;
+    gap: 6px;
   }
   .ov-hdr-meta { display: flex; align-items: baseline; gap: 6px; }
   .ov-ver { font-size: 10.5px; font-weight: 500; color: var(--sc-muted); direction: ltr; }
@@ -713,85 +821,166 @@
     border: 1px solid var(--sc-card-border);
     background: var(--sc-card); color: var(--sc-off-ico);
     cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
   }
   .ov-close .ms { font-size: 17px; }
+  .ov-master-pill {
+    border: 1px solid var(--sc-card-border);
+    background: var(--sc-card);
+    color: var(--sc-text);
+    border-radius: 99px;
+    padding: 3px 10px;
+    font-family: var(--font-main);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+  }
+  .ov-master-pill.on {
+    background: var(--sc-warm-bg);
+    border-color: var(--sc-warm-border);
+    color: var(--sc-amber);
+  }
 
-  /* House Status Drawer (matches 06_overlay_weather_boiler.png) */
-  .hs-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  /* Light Group Sub-Control Sheet (NEW v6 Feature!) */
+  .lg-list {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-top: 9px;
+    overflow-y: auto;
+  }
+  .lg-row {
+    background: var(--sc-card);
+    border: 1px solid var(--sc-card-border);
+    border-radius: 13px;
+    padding: 9px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    cursor: pointer;
+    transition: background 0.16s var(--ease-fenix), border-color 0.16s ease;
+  }
+  .lg-row.on {
+    background: var(--sc-warm-bg);
+    border-color: var(--sc-warm-border);
+  }
+  .lg-row-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .lg-row-info {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--sc-off-lbl);
+  }
+  .lg-row.on .lg-row-info { color: var(--sc-text); font-weight: 600; }
+  .lg-row-info .ms { font-size: 19px; color: var(--sc-off-ico); }
+  .lg-row.on .lg-row-info .ms { color: var(--sc-amber); }
+  .lg-row-val {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--sc-muted);
+    direction: ltr;
+  }
+  .lg-row.on .lg-row-val { color: var(--sc-amber-pct); }
+  .lg-slider {
+    width: 100%;
+    height: 4px;
+    accent-color: var(--sc-amber);
+    cursor: pointer;
+    direction: ltr;
+    margin: 0;
+  }
+
+  /* House Status Drawer (v6 — Real Home Entities, NO Fake Alarm!) */
+  .hs-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
   .hs-card {
     background: var(--sc-card);
     border: 1px solid var(--sc-card-border);
-    border-radius: 15px;
-    padding: 10px 10px 9px;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+    border-radius: 14px;
+    padding: 9px 8px 8px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
   }
   .hs-metric-top {
-    display: inline-flex; align-items: center; gap: 6px; direction: ltr;
-    font-size: 24px; font-weight: 500; line-height: 1;
+    display: inline-flex; align-items: center; gap: 5px; direction: ltr;
+    font-size: 21px; font-weight: 500; line-height: 1;
   }
-  .hs-metric-sub { font-size: 10.5px; color: var(--sc-muted); }
+  .hs-metric-sub { font-size: 10px; color: var(--sc-muted); text-align: center; }
 
-  .hs-boiler-card {
-    border-radius: 15px;
-    padding: 10px 12px;
+  .hs-action-card {
+    border-radius: 14px;
+    padding: 9px 11px;
     background: var(--sc-card);
     border: 1px solid var(--sc-card-border);
     display: flex; align-items: center; justify-content: space-between;
     cursor: pointer;
     transition: background 0.18s ease, border-color 0.18s ease;
   }
-  .hs-boiler-card.on {
+  .hs-action-card.locked {
+    background: var(--sc-green-bg);
+    border-color: var(--sc-green-border);
+  }
+  .hs-action-card.unlocked {
     background: var(--sc-coral-bg);
     border-color: var(--sc-coral-border);
   }
-  .hs-boiler-info { display: flex; align-items: center; gap: 8px; }
-  .hs-boiler-info .ms { font-size: 20px; color: var(--sc-off-ico); }
-  .hs-boiler-card.on .hs-boiler-info .ms { color: var(--sc-coral); }
-  .hs-boiler-title { font-size: 13.5px; font-weight: 600; line-height: 1.15; }
-  .hs-boiler-sub { font-size: 10.5px; color: var(--sc-muted); }
-  .hs-boiler-card.on .hs-boiler-sub { color: var(--sc-coral); }
+  .hs-action-card.boiler-on {
+    background: var(--sc-coral-bg);
+    border-color: var(--sc-coral-border);
+  }
+  .hs-action-info { display: flex; align-items: center; gap: 8px; }
+  .hs-action-info .ms { font-size: 20px; color: var(--sc-off-ico); }
+  .hs-action-card.locked .hs-action-info .ms { color: var(--sc-green); }
+  .hs-action-card.unlocked .hs-action-info .ms,
+  .hs-action-card.boiler-on .hs-action-info .ms { color: var(--sc-coral); }
+  .hs-action-title { font-size: 13px; font-weight: 600; line-height: 1.15; }
+  .hs-action-sub { font-size: 10.5px; color: var(--sc-muted); }
+  .hs-action-card.locked .hs-action-sub { color: var(--sc-green); }
+  .hs-action-card.unlocked .hs-action-sub,
+  .hs-action-card.boiler-on .hs-action-sub { color: var(--sc-coral); }
 
   .toggle-pill {
-    width: 42px; height: 24px; border-radius: 99px;
+    width: 40px; height: 22px; border-radius: 99px;
     background: var(--sc-track);
     position: relative; transition: background 0.18s ease; flex-shrink: 0;
   }
   .toggle-pill::after {
     content: ""; position: absolute; top: 3px; right: 3px;
-    width: 18px; height: 18px; border-radius: 50%; background: #fff;
+    width: 16px; height: 16px; border-radius: 50%; background: #fff;
     box-shadow: 0 1px 3px rgba(0,0,0,0.22);
     transition: transform 0.18s var(--ease-fenix);
   }
-  .hs-boiler-card.on .toggle-pill { background: var(--sc-coral); }
-  .hs-boiler-card.on .toggle-pill::after { transform: translateX(-18px); }
+  .hs-action-card.boiler-on .toggle-pill { background: var(--sc-coral); }
+  .hs-action-card.boiler-on .toggle-pill::after { transform: translateX(-18px); }
+  .hs-action-card.locked .toggle-pill { background: var(--sc-green); }
+  .hs-action-card.locked .toggle-pill::after { transform: translateX(-18px); }
 
-  .hs-sec-card {
+  .hs-ecodan-pill {
+    border-radius: 13px;
+    padding: 8px 11px;
     background: var(--sc-card);
     border: 1px solid var(--sc-card-border);
-    border-radius: 15px;
-    padding: 9px 10px 10px;
-    display: flex; flex-direction: column; gap: 8px;
-  }
-  .hs-sec-hdr {
     display: flex; align-items: center; justify-content: space-between;
-    font-size: 12.5px; font-weight: 600;
+    font-size: 11.5px; cursor: pointer;
+    transition: background 0.16s ease, border-color 0.16s ease;
   }
-  .hs-sec-title { display: inline-flex; align-items: center; gap: 5px; }
-  .hs-sec-title .ms { font-size: 17px; color: var(--sc-blue); }
-  .hs-sec-status { font-size: 11px; font-weight: 500; color: var(--sc-blue); }
-  .hs-sec-modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-  .sec-mode-btn {
-    border: none; border-radius: 11px; padding: 7px 4px;
-    background: var(--sc-card-soft); color: var(--sc-off-lbl);
-    display: flex; flex-direction: column; align-items: center; gap: 2px;
-    font-family: var(--font-main); font-size: 11px; font-weight: 500; cursor: pointer;
-    transition: background 0.16s ease, color 0.16s ease;
+  .hs-ecodan-pill.winter-active {
+    background: var(--sc-warm-bg);
+    border-color: var(--sc-warm-border);
   }
-  .sec-mode-btn .ms { font-size: 18px; }
-  .sec-mode-btn.active { background: var(--sc-blue); color: #fff; }
-  .sec-mode-btn.active .ms { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  .hs-ecodan-left { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+  .hs-ecodan-left .ms { font-size: 17px; color: var(--sc-heat); }
+  .hs-ecodan-val { font-size: 11px; color: var(--sc-muted); direction: ltr; font-weight: 500; }
+  .hs-ecodan-pill.winter-active .hs-ecodan-val { color: var(--sc-heat); }
 
-  /* System & Installer Info Sheet (Shelly Feature #3) */
+  /* System & Installer Info Sheet */
   .sys-card {
     background: var(--sc-card);
     border: 1px solid var(--sc-card-border);
@@ -799,20 +988,13 @@
     padding: 9px 11px;
     display: flex; flex-direction: column; gap: 8px;
   }
-  .sys-row {
-    display: flex; align-items: center; justify-content: space-between;
-    font-size: 11.5px; direction: ltr;
-  }
+  .sys-row { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; direction: ltr; }
   .sys-k { font-weight: 600; color: var(--sc-muted); font-size: 10.5px; }
   .sys-v { font-weight: 500; color: var(--sc-text); display: inline-flex; align-items: center; gap: 5px; }
   .status-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
   .status-dot.ok { background: var(--sc-green); box-shadow: 0 0 6px var(--sc-green); }
-  .status-dot.warn { background: var(--sc-amber); }
 
-  .sys-sensors {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
-    text-align: center;
-  }
+  .sys-sensors { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center; }
   .sys-sns-k { font-size: 9.5px; font-weight: 600; color: var(--sc-muted); letter-spacing: 0.04em; direction: ltr; }
   .sys-sns-v { font-size: 13.5px; font-weight: 600; color: var(--sc-text); margin-top: 2px; }
 
@@ -831,15 +1013,7 @@
     box-shadow: 0 4px 12px rgba(220, 38, 38, 0.35);
   }
 
-  /* Dimmer / Shutter / Doorbell Overlays */
-  .vert-slider-wrap { display: flex; align-items: center; justify-content: center; gap: 22px; flex: 1; margin: 8px 0; }
-  .touch-pillar { width: 56px; height: 175px; border-radius: 14px; background: var(--sc-track); position: relative; overflow: hidden; cursor: ns-resize; }
-  .touch-pillar-fill { position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(180deg, #ffce73 0%, #e59326 100%); transition: height 0.08s ease; }
-  .cct-pillar { width: 34px; height: 175px; border-radius: 12px; background: linear-gradient(180deg, #bfe2ff 0%, #ffffff 50%, #ffba63 100%); position: relative; cursor: ns-resize; border: 1px solid var(--sc-card-border); }
-  .cct-thumb { position: absolute; left: -3px; right: -3px; height: 8px; border-radius: 4px; background: #fff; border: 2px solid #222; transition: top 0.08s ease; }
-  .ov-footer-val { display: flex; justify-content: space-around; font-size: 12px; color: var(--sc-muted); direction: ltr; }
-  .ov-footer-val strong { color: var(--sc-text); font-weight: 600; }
-
+  /* Shutter Overlay */
   .shutter-window {
     width: 146px; height: 168px; margin: 6px auto; border-radius: 12px;
     border: 1.5px solid var(--sc-card-border);
@@ -856,29 +1030,58 @@
     background: repeating-linear-gradient(180deg, rgba(42,48,58,0.96) 0px, rgba(42,48,58,0.96) 9px, rgba(14,17,22,0.8) 9px, rgba(14,17,22,0.8) 11px);
     border-bottom-color: #6b7688;
   }
+  .ov-footer-val { display: flex; justify-content: space-around; font-size: 12px; color: var(--sc-muted); direction: ltr; }
+  .ov-footer-val strong { color: var(--sc-text); font-weight: 600; }
 
-  /* Doorbell Overlay (matches 07_overlay_doorbell_gate.png) */
-  .lv-overlay.ov-dark { background: #07090D; color: #F3F6FA; }
-  .doorbell-hdr { display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 14.5px; font-weight: 600; padding-top: 6px; }
-  .doorbell-hdr .ms { color: #F4A93A; font-size: 20px; }
+  /* Calmer Rithum OS6 Night Doorbell Overlay */
+  .lv-overlay.ov-rithum-night { background: #090C11; color: #F1F4F9; }
+  .doorbell-hdr {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 13.5px; font-weight: 600;
+  }
+  .doorbell-title { display: inline-flex; align-items: center; gap: 6px; }
+  .doorbell-title .ms { color: #D4A74A; font-size: 19px; }
+  .mic-pill {
+    border: 1px solid #263042; background: #141923; color: #9BA7BA;
+    border-radius: 99px; padding: 3px 8px;
+    font-family: var(--font-main); font-size: 10.5px; font-weight: 500;
+    display: inline-flex; align-items: center; gap: 4px; cursor: pointer;
+    transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+  }
+  .mic-pill .ms { font-size: 14px; }
+  .mic-pill.muted { background: #2A1618; border-color: #5B282C; color: #E5898E; }
+
   .doorbell-cam {
-    width: 100%; height: 150px; border-radius: 16px;
-    background: #141821; border: 1px solid #202736;
+    width: 100%; height: 146px; border-radius: 15px;
+    background: linear-gradient(160deg, #131924 0%, #0E131B 100%);
+    border: 1px solid #1E2736;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    color: #D1D8E3; gap: 6px; font-size: 13.5px; font-weight: 500;
+    color: #CBD4E2; gap: 6px; font-size: 13px; font-weight: 500;
+    position: relative;
   }
-  .doorbell-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .db-btn {
-    height: 46px; border: none; border-radius: 13px;
-    font-family: var(--font-main); font-size: 13px; font-weight: 600;
-    cursor: pointer; color: #fff;
-    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  .doorbell-mic-badge {
+    position: absolute; bottom: 8px; left: 8px;
+    font-size: 9.5px; color: #E5898E; background: rgba(42,22,24,0.88);
+    border: 1px solid #5B282C; border-radius: 99px; padding: 2px 7px;
+    display: none;
   }
-  .db-open { background: #18a567; }
-  .db-dismiss { background: #2c3442; }
+  .doorbell-mic-badge.show { display: inline-block; }
+
+  .doorbell-actions-3 { display: grid; grid-template-columns: 1.15fr 1fr 0.8fr; gap: 6px; }
+  .db-tile {
+    height: 46px; border-radius: 12px;
+    font-family: var(--font-main); font-size: 11.5px; font-weight: 600;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    transition: transform 0.1s ease, filter 0.15s ease;
+  }
+  .db-tile:active { transform: scale(0.96); }
+  .db-tile .ms { font-size: 16px; }
+  .db-brass   { background: #2C2314; border: 1px solid #755926; color: #E8C272; }
+  .db-gate    { background: #142030; border: 1px solid #2A4361; color: #8BBDF2; }
+  .db-crimson { background: #261417; border: 1px solid #57252B; color: #E38B90; }
 
   /* =========================================================
-     AMBIENT HERO IDLE SCREEN (08_ambient_hero.png + Shelly Now Playing Strip)
+     AMBIENT HERO IDLE SCREEN (Double-Tap Play/Pause + Live Glance)
      ========================================================= */
   .screen-state {
     position: absolute; inset: 0; z-index: 14;
@@ -900,6 +1103,7 @@
     cursor: pointer;
   }
   .amb-hero-card {
+    position: relative;
     background: #0E1218;
     border: 1px solid #19202B;
     border-radius: 20px;
@@ -909,6 +1113,14 @@
   }
   .amb-time { font-size: 46px; font-weight: 300; letter-spacing: -0.02em; line-height: 1; direction: ltr; color: #F4F7FB; }
   .amb-date { font-size: 11.5px; color: #7C8799; }
+  .amb-dt-toast {
+    position: absolute; bottom: 8px;
+    background: rgba(200, 155, 60, 0.18); border: 1px solid rgba(200, 155, 60, 0.45);
+    color: #E8C272; font-size: 10px; font-weight: 600;
+    padding: 2px 9px; border-radius: 99px;
+    opacity: 0; transition: opacity 0.2s ease; pointer-events: none;
+  }
+  .amb-dt-toast.show { opacity: 1; }
 
   .amb-mid-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .amb-mid-card {
@@ -918,7 +1130,7 @@
     padding: 11px 8px 10px;
     display: flex; flex-direction: column; align-items: center; gap: 5px;
   }
-  .amb-mid-top { display: inline-flex; align-items: center; gap: 6px; direction: ltr; font-size: 18px; font-weight: 500; }
+  .amb-mid-top { display: inline-flex; align-items: center; gap: 5px; direction: ltr; font-size: 17.5px; font-weight: 500; }
   .amb-mid-sub { font-size: 10.5px; color: #7C8799; }
 
   .amb-glance-card {
@@ -927,17 +1139,18 @@
     background: #0E1218;
     border: 1px solid #19202B;
     border-radius: 16px;
-    padding: 0 12px;
+    padding: 0 11px;
     display: flex; align-items: center; justify-content: space-between;
     overflow: hidden;
   }
   .amb-glance-idle {
     width: 100%;
     display: flex; align-items: center; justify-content: space-between;
-    font-size: 12px; font-weight: 500;
+    font-size: 11.5px; font-weight: 500;
   }
-  .amb-g-item { display: inline-flex; align-items: center; gap: 4px; direction: ltr; }
-  .amb-g-item .ms { font-size: 16px; }
+  .amb-g-item { display: inline-flex; align-items: center; gap: 3px; }
+  .amb-g-item.ltr { direction: ltr; }
+  .amb-g-item .ms { font-size: 15px; }
 
   .amb-now-playing {
     width: 100%;
@@ -947,7 +1160,7 @@
     text-align: right;
     padding-bottom: 3px;
   }
-  .amb-np-ico { color: #56A6FF; font-size: 19px; flex-shrink: 0; }
+  .amb-np-ico { color: #D4A74A; font-size: 19px; flex-shrink: 0; }
   .amb-np-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; }
   .amb-np-title { font-size: 12.5px; font-weight: 600; color: #F3F6FA; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .amb-np-artist { font-size: 10.5px; color: #7F8B9E; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -955,36 +1168,37 @@
     position: absolute; left: 12px; right: 12px; bottom: 4px;
     height: 2.5px; border-radius: 99px; background: #1E2736; overflow: hidden; direction: ltr;
   }
-  .amb-np-fill { height: 100%; background: #56A6FF; border-radius: 99px; transition: width 0.25s linear; }
+  .amb-np-fill { height: 100%; background: #D4A74A; border-radius: 99px; transition: width 0.25s linear; }
 
   /* =========================================================
      SIDEBAR
      ========================================================= */
   .dev-sidebar {
-    width: 372px; max-width: 100%;
+    width: 378px; max-width: 100%;
     background: var(--panel-bg); border: 1px solid var(--panel-border);
-    border-radius: 16px; padding: 18px 20px;
+    border-radius: 16px; padding: 17px 19px;
     backdrop-filter: blur(16px); box-shadow: 0 20px 44px rgba(0,0,0,0.07);
-    display: flex; flex-direction: column; gap: 12px;
+    display: flex; flex-direction: column; gap: 11px;
   }
   .sb-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .sb-title { font-size: 15.5px; font-weight: 600; margin: 0; }
   .sb-sub { font-size: 11.5px; color: var(--panel-muted); margin-top: 2px; }
-  .sb-section { display: flex; flex-direction: column; gap: 7px; padding-top: 10px; border-top: 1px solid var(--panel-border); }
+  .sb-section { display: flex; flex-direction: column; gap: 6px; padding-top: 9px; border-top: 1px solid var(--panel-border); }
   .sb-label { font-size: 11px; font-weight: 600; color: var(--panel-muted); display: flex; justify-content: space-between; }
   .btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
   .ctrl-btn {
-    flex: 1; min-width: 68px; padding: 6.5px 8px; border-radius: 8px;
+    flex: 1; min-width: 66px; padding: 6px 8px; border-radius: 8px;
     border: 1px solid var(--panel-border); background: transparent; color: var(--panel-text);
     font-family: var(--font-main); font-size: 11.5px; font-weight: 500; cursor: pointer; transition: all 0.15s ease;
   }
   .ctrl-btn:hover { background: rgba(25, 111, 214, 0.09); border-color: rgba(25, 111, 214, 0.35); }
   .ctrl-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
-  .ctrl-btn.accent-bell { border-color: rgba(20, 154, 96, 0.45); color: #149a60; }
-  .ctrl-btn.accent-bell:hover { background: rgba(20, 154, 96, 0.12); }
+  .ctrl-btn.active-warm { background: #d95333; color: #fff; border-color: #d95333; font-weight: 600; }
+  .ctrl-btn.accent-bell { border-color: rgba(200, 155, 60, 0.55); color: #a87b1e; }
+  .ctrl-btn.accent-bell:hover { background: rgba(200, 155, 60, 0.12); }
   .lux-slider { width: 100%; accent-color: var(--accent); cursor: pointer; }
   .bus-log {
-    background: #0c1015; color: #c9d1d9; border-radius: 9px; padding: 8px 10px; height: 110px; overflow-y: auto;
+    background: #0c1015; color: #c9d1d9; border-radius: 9px; padding: 8px 10px; height: 108px; overflow-y: auto;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10.5px; line-height: 1.48; direction: ltr; text-align: left;
   }
   .log-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1007,7 +1221,7 @@
   <!-- ================= PHYSICAL SWITCH STAGE ================= -->
   <div class="switch-stage">
     <div class="switch-caption">
-      <span class="badge">FENIX MONOLITH</span>
+      <span class="badge">FENIX MONOLITH v6</span>
       <span id="cap-sku">S8 • 92×92×9.8 mm</span>
       <span>•</span>
       <span>240×320 LVGL v9.6</span>
@@ -1018,14 +1232,17 @@
     <div class="fenix-wall-shadow">
       <div class="fenix-frame finish-white ui-day" id="fenix-frame">
         <div class="fenix-inner">
-          <!-- RIGHT PHYSICAL BUTTONS (Pixel-locked 1:1 to Bento rows!) -->
+          <!-- RIGHT PHYSICAL BUTTONS (Toggle whole light group on 1 press!) -->
           <div class="key-col right-col" id="col-right"></div>
 
           <div class="glass-bay">
             <div class="sensor-bezel-top"></div>
 
             <div class="lvgl-screen theme-day keys-8" id="lvgl-screen">
-              <!-- Floating Borderless Top Bar (Short-Tap -> House Status | Long-Press -> System Info) -->
+              <!-- Subtle Rithum OS6 top pull-down grab-handle -->
+              <div class="top-grab-handle"></div>
+
+              <!-- Floating Top Bar (Short-Tap -> House Status | Long-Press -> System Info) -->
               <div class="lv-header" id="lv-top-bar" title="לחיצה קצרה: מצב הבית · לחיצה ארוכה: מידע מערכת">
                 <div class="lv-room">
                   <span class="knx-dot" id="knx-dot"></span>
@@ -1033,17 +1250,17 @@
                   <span class="prog-badge" id="prog-badge">PROG</span>
                 </div>
                 <div class="lv-hdr-clock" id="hdr-clock">18:45</div>
-                <div class="lv-hdr-temp">22.5°</div>
+                <div class="lv-hdr-temp" id="hdr-room-temp">23.6°</div>
               </div>
 
               <!-- 268 px Middle Stage — Aligned 1:1 with Flanking Keys! -->
               <div class="lv-viewport">
-                <!-- PAGE 0: CONCEPT 1 SOFT BENTO LIGHTS & SHUTTERS -->
+                <!-- PAGE 0: GROUP-ON-KEY + TAP-CARD-FOR-INDIVIDUAL-LIGHTS -->
                 <div class="lv-page active" id="page-0">
                   <div class="bento-grid" id="grid-lights"></div>
                 </div>
 
-                <!-- PAGE 1: CLIMATE (Floating Icon-First Side Pills + lv_arc Dial) -->
+                <!-- PAGE 1: CLIMATE (Summer VRF vs Winter EcoDan Underfloor + VRF) -->
                 <div class="lv-page" id="page-1">
                   <div class="rail-layout climate-layout">
                     <div class="pill-rail">
@@ -1052,7 +1269,7 @@
                       </div>
                       <div class="pill-btn" id="rc-mode" onclick="handleKeyShort('right',1)">
                         <span class="ms" id="rc-mode-ico">ac_unit</span>
-                        <span class="pill-txt">מצב</span>
+                        <span class="pill-txt" id="rc-mode-txt">מצב</span>
                       </div>
                       <div class="pill-btn" id="rc-fan" onclick="handleKeyShort('right',2)">
                         <span class="ms">mode_fan</span>
@@ -1065,6 +1282,14 @@
                     </div>
 
                     <div class="climate-center">
+                      <div class="clm-top-bar">
+                        <span class="clm-title-pill" id="clm-summer-title">מזגן סלון</span>
+                        <div class="winter-switch" id="clm-winter-switch">
+                          <button class="w-seg active" id="wseg-floor" onclick="setWinterView(false)">רצפתי</button>
+                          <button class="w-seg" id="wseg-vrf" onclick="setWinterView(true)">מזגן</button>
+                        </div>
+                      </div>
+
                       <div class="dial-box" id="climate-dial" title="לחץ לשינוי טמפרטורה">
                         <svg class="dial-svg" viewBox="0 0 132 132">
                           <g transform="rotate(135 66 66)">
@@ -1078,11 +1303,15 @@
                             <span class="ms" id="clm-mode-ico">ac_unit</span>
                             <span id="clm-mode-lbl">קירור</span>
                           </div>
-                          <div class="dial-temp" id="clm-target">21.5°</div>
-                          <div class="dial-sub">בחדר 22.5°</div>
+                          <div class="dial-temp" id="clm-target">22.5°</div>
+                          <div class="dial-sub" id="clm-room-sub">בחדר 23.6°</div>
                         </div>
                       </div>
-                      <div class="clm-foot"><span id="clm-fan-txt">אוטו</span> · לחות 48%</div>
+
+                      <div class="clm-foot">
+                        <span id="clm-foot-txt">אוטו · לחות 48%</span>
+                        <span class="flow-pill" id="clm-flow-pill">מים 39°</span>
+                      </div>
                     </div>
 
                     <div class="pill-rail">
@@ -1104,7 +1333,7 @@
                   </div>
                 </div>
 
-                <!-- PAGE 2: MEDIA (100% Icon-Only Floating Side Rails!) -->
+                <!-- PAGE 2: MEDIA (Rithum OS6 Zone Switcher + Favorites + Brass Progress Bar) -->
                 <div class="lv-page" id="page-2">
                   <div class="rail-layout media-layout">
                     <div class="pill-rail">
@@ -1117,29 +1346,41 @@
                       <div class="pill-btn ink-text" onclick="handleKeyShort('right',2)" title="שיר קודם">
                         <span class="ms filled">skip_previous</span>
                       </div>
-                      <div class="pill-btn s8-only tint-blue" onclick="handleKeyShort('right',3)" title="החלף רמקול">
+                      <div class="pill-btn s8-only tint-blue" onclick="handleKeyShort('right',3)" title="החלף אזור">
                         <span class="ms">speaker</span>
                       </div>
                     </div>
 
                     <div class="media-center">
-                      <div class="speaker-pill" onclick="nextSpeaker()" title="לחץ להחלפת רמקול">
-                        <span id="ma-speaker">סלון · Sonos</span>
-                        <span class="ms">speaker</span>
+                      <div class="media-top-pills">
+                        <button class="zone-pill" onclick="nextZone()" title="לחץ להחלפת אזור">
+                          <span id="ma-zone-lbl">סלון ▾</span>
+                          <span class="ms">speaker</span>
+                        </button>
+                        <button class="fav-pill" onclick="cycleFavorite()" title="החלף תחנה/פלייליסט מועדף">
+                          <span class="ms filled">star</span>
+                          <span>מועדפים</span>
+                        </button>
                       </div>
-                      <div class="album-card playing" id="ma-art" onclick="togglePlay()">
+
+                      <div class="album-card" id="ma-art" onclick="togglePlay()">
                         <div class="album-disc"><span class="ms filled" id="ma-disc-ico">music_note</span></div>
                       </div>
+
                       <div class="track-meta">
                         <div class="track-title" id="ma-title">ממעמקים</div>
-                        <div class="track-artist" id="ma-artist">עידן רייכל</div>
+                        <div class="track-artist" id="ma-artist">עידן רייכל · Sonos</div>
                       </div>
+
                       <div class="media-bars">
-                        <div class="scrub-bar" id="ma-scrub"><div class="scrub-fill" id="ma-progress-fill" style="width:42%"></div></div>
-                        <div class="scrub-times"><span id="ma-elapsed">1:38</span><span id="ma-duration">3:54</span></div>
+                        <div class="rithum-scrub" id="ma-scrub">
+                          <div class="rithum-scrub-track"><div class="rithum-scrub-fill" id="ma-progress-fill" style="width:19%"></div></div>
+                          <div class="rithum-scrub-thumb" id="ma-progress-thumb" style="left:19%"></div>
+                        </div>
+                        <div class="scrub-times"><span id="ma-elapsed">0:46</span><span id="ma-remaining">-3:14</span></div>
                         <div class="vol-row">
                           <span class="ms filled" id="ma-vol-icon" onclick="toggleMute()">volume_up</span>
-                          <div class="scrub-bar" id="ma-vol-bar"><div class="scrub-fill" id="ma-vol-fill" style="width:65%"></div></div>
+                          <div class="vol-track" id="ma-vol-bar"><div class="vol-fill" id="ma-vol-fill" style="width:65%"></div></div>
                           <span id="ma-vol-txt">65%</span>
                         </div>
                       </div>
@@ -1162,24 +1403,36 @@
                   </div>
                 </div>
 
-                <!-- PAGE 3: FLOATING BENTO SCENES -->
+                <!-- PAGE 3: REAL HOME SCENES -->
                 <div class="lv-page" id="page-3">
                   <div class="bento-grid" id="grid-scenes"></div>
                 </div>
               </div>
 
-              <!-- Floating Borderless Bottom Bar -->
+              <!-- Floating Bottom Bar (Scalable Page Dots Preserved!) -->
               <div class="lv-footer">
                 <span class="lv-ftr-page" id="ftr-page-lbl">תאורה</span>
                 <div class="page-dots" id="page-dots"></div>
-                <span class="lv-ftr-wx" onclick="openHouseDrawer()" title="לחץ למצב הבית ודוד">
+                <span class="lv-ftr-wx" onclick="openHouseDrawer()" title="לחץ למצב הבית">
                   <span class="ms">wb_sunny</span>
-                  <span>24°</span>
+                  <span>18.6°</span>
                   <span class="ms filled lv-ftr-boiler on" id="ftr-boiler-ico">local_fire_department</span>
                 </span>
               </div>
 
-              <!-- OVERLAY 1: HOUSE STATUS DRAWER (Concept 6) -->
+              <!-- OVERLAY 1: LIGHT GROUP SUB-CONTROL SHEET (Tap Group Card on Page 0!) -->
+              <div class="lv-overlay" id="ov-light-group">
+                <div class="ov-hdr">
+                  <span id="ov-lg-title">תאורת סלון</span>
+                  <div style="display:inline-flex;align-items:center;gap:6px">
+                    <button class="ov-master-pill" id="ov-lg-master" onclick="toggleActiveGroupMaster()">הכל</button>
+                    <button class="ov-close" onclick="closeOverlays()"><span class="ms">close</span></button>
+                  </div>
+                </div>
+                <div class="lg-list" id="ov-lg-list"></div>
+              </div>
+
+              <!-- OVERLAY 2: HOUSE STATUS DRAWER (Real Home Entities — NO Fake Alarm!) -->
               <div class="lv-overlay" id="ov-house">
                 <div class="ov-hdr">
                   <span>מצב הבית</span>
@@ -1189,56 +1442,60 @@
                 <div class="hs-row2">
                   <div class="hs-card">
                     <div class="hs-metric-top">
-                      <span class="ms filled" style="color:var(--sc-amber);font-size:21px">wb_sunny</span>
-                      <span>24°</span>
+                      <span class="ms filled" style="color:var(--sc-amber);font-size:20px">wb_sunny</span>
+                      <span>18.6°</span>
                     </div>
-                    <div class="hs-metric-sub">בהיר · 52%</div>
+                    <div class="hs-metric-sub">ערב 16° · מחר 22°</div>
                   </div>
                   <div class="hs-card">
                     <div class="hs-metric-top">
-                      <span class="ms filled" style="color:var(--sc-green);font-size:21px">bolt</span>
-                      <span id="hs-power-val">1.4</span>
+                      <span class="ms filled" style="color:var(--sc-green);font-size:20px">bolt</span>
+                      <span id="hs-power-val">1.9</span>
                     </div>
                     <div class="hs-metric-sub">צריכה · kW</div>
                   </div>
                 </div>
 
-                <div class="hs-boiler-card on" id="hs-boiler-card" onclick="toggleBoiler()">
-                  <div class="hs-boiler-info">
-                    <span class="ms filled">local_fire_department</span>
+                <!-- Real Front Door Lock (lock.home) -->
+                <div class="hs-action-card locked" id="hs-lock-card" onclick="toggleFrontLock()">
+                  <div class="hs-action-info">
+                    <span class="ms filled" id="hs-lock-ico">lock</span>
                     <div>
-                      <div class="hs-boiler-title">דוד מים</div>
-                      <div class="hs-boiler-sub" id="hs-boiler-sub">דלוק · 24 דק׳</div>
+                      <div class="hs-action-title">דלת כניסה</div>
+                      <div class="hs-action-sub" id="hs-lock-sub">נעולה</div>
                     </div>
                   </div>
                   <div class="toggle-pill"></div>
                 </div>
 
-                <div class="hs-sec-card">
-                  <div class="hs-sec-hdr">
-                    <span class="hs-sec-title"><span class="ms filled">shield</span>אבטחה</span>
-                    <span class="hs-sec-status" id="hs-sec-status">מופעל בבית</span>
+                <!-- Real Boiler Switch (switch.boiler) -->
+                <div class="hs-action-card boiler-on" id="hs-boiler-card" onclick="toggleBoiler()">
+                  <div class="hs-action-info">
+                    <span class="ms filled">local_fire_department</span>
+                    <div>
+                      <div class="hs-action-title">דוד מים</div>
+                      <div class="hs-action-sub" id="hs-boiler-sub">פעיל · 60׳</div>
+                    </div>
                   </div>
-                  <div class="hs-sec-modes">
-                    <button class="sec-mode-btn active" id="sec-home" onclick="setSecurityMode('home')">
-                      <span class="ms filled">home</span><span>בבית</span>
-                    </button>
-                    <button class="sec-mode-btn" id="sec-night" onclick="setSecurityMode('night')">
-                      <span class="ms filled">bedtime</span><span>לילה</span>
-                    </button>
-                    <button class="sec-mode-btn" id="sec-away" onclick="setSecurityMode('away')">
-                      <span class="ms">logout</span><span>יציאה</span>
-                    </button>
-                  </div>
+                  <div class="toggle-pill"></div>
+                </div>
+
+                <!-- EcoDan Underfloor Heating Pill -->
+                <div class="hs-ecodan-pill" id="hs-ecodan-pill" onclick="openEcoDanFromDrawer()">
+                  <span class="hs-ecodan-left">
+                    <span class="ms filled">local_fire_department</span>
+                    <span>רצפתי EcoDan</span>
+                  </span>
+                  <span class="hs-ecodan-val" id="hs-ecodan-val">מצב קיץ</span>
                 </div>
               </div>
 
-              <!-- OVERLAY 2: SYSTEM & INSTALLER INFO SHEET (Shelly Feature #3 — Long-Press Top Bar!) -->
+              <!-- OVERLAY 3: SYSTEM & INSTALLER INFO SHEET (Long-Press Top Bar!) -->
               <div class="lv-overlay" id="ov-sys">
                 <div class="ov-hdr">
                   <div class="ov-hdr-meta">
                     <span>מידע מערכת</span>
-                    <span class="ov-ver">v0.4.0</span>
+                    <span class="ov-ver">v0.6.0</span>
                   </div>
                   <button class="ov-close" onclick="closeOverlays()"><span class="ms">close</span></button>
                 </div>
@@ -1270,7 +1527,7 @@
                     </div>
                     <div>
                       <div class="sys-sns-k">TEMP</div>
-                      <div class="sys-sns-v" style="direction:ltr">22.5°</div>
+                      <div class="sys-sns-v" id="sys-temp-val" style="direction:ltr">23.6°</div>
                     </div>
                   </div>
                 </div>
@@ -1282,22 +1539,6 @@
                   <button class="sys-btn" onclick="startCleaningLock()">
                     <span class="ms">lock</span><span>נעילת ניקוי</span>
                   </button>
-                </div>
-              </div>
-
-              <!-- OVERLAY 3: DIMMER & CCT -->
-              <div class="lv-overlay" id="ov-dimmer">
-                <div class="ov-hdr">
-                  <span id="ov-dim-title">מרכזית</span>
-                  <button class="ov-close" onclick="closeOverlays()"><span class="ms">close</span></button>
-                </div>
-                <div class="vert-slider-wrap">
-                  <div class="touch-pillar" id="dim-pillar"><div class="touch-pillar-fill" id="dim-pillar-fill" style="height:75%"></div></div>
-                  <div class="cct-pillar" id="cct-pillar"><div class="cct-thumb" id="cct-thumb" style="top:68%"></div></div>
-                </div>
-                <div class="ov-footer-val">
-                  <span>עוצמה <strong id="ov-dim-pct">75%</strong></span>
-                  <span>גוון <strong id="ov-dim-kelvin">3000K</strong></span>
                 </div>
               </div>
 
@@ -1315,72 +1556,92 @@
                 </div>
               </div>
 
-              <!-- OVERLAY 5: DOORBELL / GATE UNLOCK (07_overlay_doorbell_gate.png) -->
-              <div class="lv-overlay ov-dark" id="ov-doorbell">
+              <!-- OVERLAY 5: CALMER RITHUM NIGHT DOORBELL -->
+              <div class="lv-overlay ov-rithum-night" id="ov-doorbell">
                 <div class="doorbell-hdr">
-                  <span class="ms filled">notifications_active</span>
-                  <span>שער כניסה</span>
+                  <span class="doorbell-title">
+                    <span class="ms filled">notifications_active</span>
+                    <span>שער כניסה</span>
+                  </span>
+                  <button class="mic-pill" id="db-mic-btn" onclick="toggleDoorbellMic()">
+                    <span class="ms" id="db-mic-ico">mic</span>
+                    <span id="db-mic-txt">השתק מיקרופון</span>
+                  </button>
                 </div>
+
                 <div class="doorbell-cam">
-                  <span class="ms" style="font-size:32px;color:#56A6FF;opacity:0.8">videocam</span>
+                  <span class="ms" style="font-size:32px;color:#8BBDF2;opacity:0.75">videocam</span>
                   <div>אורח בשער הכניסה</div>
+                  <span class="doorbell-mic-badge" id="db-mic-badge">מיקרופון מושתק</span>
                 </div>
-                <div class="doorbell-actions">
-                  <button class="db-btn db-open" onclick="unlockGate()"><span class="ms">lock_open</span><span>פתח שער</span></button>
-                  <button class="db-btn db-dismiss" onclick="closeOverlays()">השתק</button>
+
+                <div class="doorbell-actions-3">
+                  <button class="db-tile db-brass" onclick="unlockDoorFromBell()"><span class="ms">lock_open</span><span>פתח דלת</span></button>
+                  <button class="db-tile db-gate" onclick="unlockGate()"><span class="ms">sensor_door</span><span>פתח שער</span></button>
+                  <button class="db-tile db-crimson" onclick="closeOverlays()"><span>סגור</span></button>
                 </div>
               </div>
 
-              <!-- SCREEN STATES: SLEEP, AMBIENT HERO (Concept 5 + Shelly Now Playing), SLAP, LOCK -->
+              <!-- SCREEN STATES: SLEEP, AMBIENT HERO (Double-Tap Play/Pause!), SLAP, LOCK -->
               <div class="screen-state st-sleep" id="st-sleep" onclick="setWakeMode('active')">
                 <div style="font-size:10px;letter-spacing:0.18em">STANDBY</div>
               </div>
 
-              <div class="screen-state st-ambient" id="st-ambient" onclick="setWakeMode('active')">
+              <div class="screen-state st-ambient" id="st-ambient" title="לחיצה בודדת: התעוררות · לחיצה כפולה: נגן/השהה מוזיקה">
                 <div class="amb-hero-card">
                   <div class="amb-time" id="amb-clock">18:45</div>
                   <div class="amb-date" id="amb-date">יום א׳ · 21 דצמבר</div>
+                  <div class="amb-dt-toast" id="amb-dt-toast">▶ מנגן · סלון</div>
                 </div>
 
                 <div class="amb-mid-row">
                   <div class="amb-mid-card">
                     <div class="amb-mid-top">
-                      <span class="ms filled" style="color:#F4A93A;font-size:19px">wb_sunny</span>
-                      <span>24°</span>
+                      <span class="ms filled" style="color:#F4A93A;font-size:18px">wb_sunny</span>
+                      <span>18.6°</span>
                     </div>
                     <div class="amb-mid-sub">בהיר בחוץ</div>
                   </div>
                   <div class="amb-mid-card">
                     <div class="amb-mid-top">
-                      <span class="ms filled" style="color:#56A6FF;font-size:19px">home</span>
-                      <span>22.5°</span>
+                      <span class="ms filled" id="amb-indoor-ico" style="color:#56A6FF;font-size:18px">home</span>
+                      <span id="amb-indoor-temp">23.6°</span>
                     </div>
                     <div class="amb-mid-sub">סלון · 48%</div>
                   </div>
                 </div>
 
                 <div class="amb-glance-card" id="amb-glance-card" onclick="onAmbientBottomClick(event)">
-                  <!-- Idle House Glance -->
+                  <!-- Idle House Glance: 1.9 kW · דוד · נעולה -->
                   <div class="amb-glance-idle" id="amb-glance-idle">
-                    <span class="amb-g-item"><span class="ms filled" style="color:#F4A93A">lightbulb</span><span id="amb-lights-cnt">2</span></span>
-                    <span class="amb-g-item" id="amb-boiler-pill"><span class="ms filled" style="color:#E8624D">local_fire_department</span><span>דוד</span></span>
-                    <span class="amb-g-item"><span class="ms filled" style="color:#22C97D">bolt</span><span id="amb-power-txt">1.4 kW</span></span>
+                    <span class="amb-g-item" id="amb-lock-pill">
+                      <span class="ms filled" id="amb-lock-ico" style="color:#22C97D">lock</span>
+                      <span id="amb-lock-txt">נעולה</span>
+                    </span>
+                    <span class="amb-g-item" id="amb-boiler-pill">
+                      <span class="ms filled" style="color:#E8624D">local_fire_department</span>
+                      <span>דוד</span>
+                    </span>
+                    <span class="amb-g-item ltr">
+                      <span class="ms filled" style="color:#22C97D">bolt</span>
+                      <span id="amb-power-txt">1.9 kW</span>
+                    </span>
                   </div>
-                  <!-- Context-Aware Now Playing Strip (shown automatically when Music is playing!) -->
+                  <!-- Context-Aware Now Playing Strip -->
                   <div class="amb-now-playing" id="amb-now-playing">
                     <span class="ms filled amb-np-ico">music_note</span>
                     <div class="amb-np-meta">
                       <div class="amb-np-title" id="amb-np-title">ממעמקים</div>
-                      <div class="amb-np-artist" id="amb-np-artist">עידן רייכל</div>
+                      <div class="amb-np-artist" id="amb-np-artist">עידן רייכל · Sonos</div>
                     </div>
-                    <div class="amb-np-bar"><div class="amb-np-fill" id="amb-np-fill" style="width:42%"></div></div>
+                    <div class="amb-np-bar"><div class="amb-np-fill" id="amb-np-fill" style="width:19%"></div></div>
                   </div>
                 </div>
               </div>
 
               <div class="screen-state st-slap" id="st-slap">
                 <span class="ms filled" style="font-size:34px;color:#F4A93A">power_settings_new</span>
-                <div style="font-size:16px;font-weight:600">כיבוי חדר</div>
+                <div style="font-size:16px;font-weight:600">כיבוי קומה</div>
                 <div style="font-size:11px;opacity:0.65;direction:ltr">KNX 1/0/0</div>
               </div>
 
@@ -1394,7 +1655,7 @@
             <div class="sensor-bezel-bottom"></div>
           </div>
 
-          <!-- LEFT PHYSICAL BUTTONS (Pixel-locked 1:1 to Bento rows!) -->
+          <!-- LEFT PHYSICAL BUTTONS -->
           <div class="key-col left-col" id="col-left"></div>
         </div>
 
@@ -1402,8 +1663,8 @@
       </div>
     </div>
 
-    <div style="font-size:12px;color:var(--panel-muted);text-align:center;max-width:440px">
-      <strong>v5 Soft Bento</strong> · לחיצה קצרה על הסרגל העליון = <strong>מצב הבית</strong> · לחיצה ארוכה = <strong>מידע מערכת ותכנות KNX</strong> · לחץ על <strong>75%</strong> לכיוון דימר/תריס
+    <div style="font-size:12px;color:var(--panel-muted);text-align:center;max-width:455px">
+      <strong>מקש צד פיזי</strong> = כיבוי/הדלקת כל הקבוצה בבת אחת · <strong>לחיצה על כרטיס קבוצה במסך</strong> = שליטה במעגלים בודדים + דימר · <strong>לחיצה כפולה במסך נוכחות</strong> = נגן/השהה מוזיקה
     </div>
   </div>
 
@@ -1411,19 +1672,23 @@
   <aside class="dev-sidebar">
     <div class="sb-header">
       <div>
-        <h1 class="sb-title">FENIX Monolith Demo v5</h1>
-        <div class="sb-sub">Soft Bento · LVGL v9.6 · 1:1 Key Parity</div>
+        <h1 class="sb-title">FENIX Monolith Demo v6</h1>
+        <div class="sb-sub">Tailored Home · Rithum OS6 · LVGL v9.6</div>
       </div>
       <button class="ctrl-btn" style="flex:0;white-space:nowrap" onclick="togglePitchMode()">מצב מצגת ↗</button>
     </div>
 
     <div class="sb-section">
-      <div class="sb-label"><span>גימור ותצורה</span><span>Hardware</span></div>
+      <div class="sb-label"><span>גימור, תצורה ועונה</span><span>Hardware & Season</span></div>
       <div class="btn-row">
-        <button class="ctrl-btn active" id="btn-white" onclick="setFinish('white')">לבן אלפיני</button>
-        <button class="ctrl-btn" id="btn-black" onclick="setFinish('black')">שחור מט</button>
-        <button class="ctrl-btn" id="btn-s6" onclick="setKeys(6)">S6 (6)</button>
-        <button class="ctrl-btn active" id="btn-s8" onclick="setKeys(8)">S8 (8)</button>
+        <button class="ctrl-btn active" id="btn-white" onclick="setFinish('white')">לבן</button>
+        <button class="ctrl-btn" id="btn-black" onclick="setFinish('black')">שחור</button>
+        <button class="ctrl-btn" id="btn-s6" onclick="setKeys(6)">S6</button>
+        <button class="ctrl-btn active" id="btn-s8" onclick="setKeys(8)">S8</button>
+      </div>
+      <div class="btn-row">
+        <button class="ctrl-btn active" id="btn-summer" onclick="setSeason('summer')">❄️ קיץ (מזגן VRF)</button>
+        <button class="ctrl-btn" id="btn-winter" onclick="setSeason('winter')">🔥 חורף (רצפתי EcoDan)</button>
       </div>
     </div>
 
@@ -1475,55 +1740,96 @@
 const state = {
   finish: 'white',
   theme: 'day',
+  season: 'summer', // 'summer' | 'winter'
+  winterShowVrf: false,
   keys: 8,
   page: 0,
   wake: 'active',
   activeOverlayIdx: -1,
+  activeGroupIdx: -1,
   boilerOn: true,
-  boilerMin: 24,
-  powerKw: 1.4,
-  securityMode: 'home',
+  boilerMin: 60,
+  powerKw: 1.9,
+  doorLocked: true,
+  doorbellMicMuted: false,
   progMode: false,
   lux: 320,
   lights: [
-    { label: 'מרכזית',   ga: '1/1/1', type: 'dim',     icon: 'bulb',    on: true,  val: 75, kelvin: 3000, color: 'amber' },
-    { label: 'ספוטים',   ga: '1/1/2', type: 'dim',     icon: 'spot',    on: true,  val: 40, kelvin: 2700, color: 'amber' },
-    { label: 'אווירה',   ga: '1/1/3', type: 'sw',      icon: 'bulb',    on: false, val: 0,  kelvin: 2700, color: 'amber' },
-    { label: 'פינת אוכל',ga: '1/1/4', type: 'dim',     icon: 'bulb',    on: false, val: 60, kelvin: 3200, color: 'amber' },
-    { label: 'ויטרינה',  ga: '2/1/1', type: 'shutter', icon: 'shutter', on: true,  val: 35, color: 'blue' },
-    { label: 'וילון',    ga: '2/1/2', type: 'shutter', icon: 'curtain', on: false, val: 0,  color: 'blue' },
-    { label: 'ערב',      ga: '5/0/1', type: 'scene',   icon: 'spark',   on: false, val: 0,  color: 'amber' },
-    { label: 'כיבוי',    ga: '1/0/0', type: 'alloff',  icon: 'power',   on: false, val: 0,  color: 'blue' },
+    // Right column (0..3)
+    {
+      label: 'סלון', groupTitle: 'תאורת סלון', ga: '1/1/0', type: 'group', icon: 'bulb', color: 'amber',
+      members: [
+        { label: 'היקפי',       ga: '1/1/1', dim: true,  on: true,  val: 75 },
+        { label: 'קיר נגרות',   ga: '1/1/2', dim: false, on: true,  val: 100 },
+        { label: 'בין ויטרינות',ga: '1/1/3', dim: false, on: false, val: 100 },
+        { label: 'כניסה־מטבח',  ga: '1/1/4', dim: false, on: false, val: 100 },
+      ]
+    },
+    {
+      label: 'מטבח', groupTitle: 'תאורת מטבח', ga: '1/2/0', type: 'group', icon: 'spot', color: 'amber',
+      members: [
+        { label: 'אי',     ga: '1/2/1', dim: false, on: true,  val: 100 },
+        { label: 'ספוטים', ga: '1/2/2', dim: false, on: false, val: 100 },
+        { label: 'פס',     ga: '1/2/3', dim: false, on: false, val: 100 },
+      ]
+    },
+    { label: 'פינת אוכל', ga: '1/1/8', type: 'sw', icon: 'bulb', on: false, val: 0, color: 'amber' },
+    {
+      label: 'חוץ', groupTitle: 'תאורת חוץ', ga: '1/3/0', type: 'group', icon: 'outdoor', color: 'amber',
+      members: [
+        { label: 'תאורת חצר',  ga: '1/3/1', dim: false, on: false, val: 100 },
+        { label: 'פרגולה',     ga: '1/3/2', dim: false, on: false, val: 100 },
+        { label: 'מדרגות חוץ', ga: '1/3/3', dim: false, on: false, val: 100 },
+      ]
+    },
+    // Left column (4..7)
+    { label: 'ויטרינה',    ga: '2/1/1', type: 'shutter',     icon: 'shutter', on: true,  val: 35, color: 'blue' },
+    { label: 'תריס עליון', ga: '2/1/2', type: 'shutter',     icon: 'curtain', on: false, val: 0,  color: 'blue' },
+    { label: 'מצב לילה',   ga: '5/1/10',type: 'night_scene', icon: 'moon',    on: false, val: 0,  color: 'amber' },
+    { label: 'כיבוי קומה', ga: '1/0/0', type: 'alloff',      icon: 'power',   on: false, val: 0,  color: 'blue' },
   ],
   climate: {
     power: true, modeIdx: 0, quiet: false, swing: false, turbo: false,
     modes: [
       { name: 'קירור', ico: 'ac_unit',               color: 'var(--sc-cool)',  tint: 'tint-blue',  led: 'blue',  knx: 'Cool (3)' },
-      { name: 'חימום', ico: 'local_fire_department', color: 'var(--sc-heat)',  tint: 'tint-coral', led: 'coral', knx: 'Heat (1)' },
-      { name: 'אוורור',ico: 'mode_fan',              color: 'var(--sc-green)', tint: 'tint-green', led: 'green', knx: 'Fan (9)' }
+      { name: 'ייבוש', ico: 'water_drop',            color: 'var(--sc-blue)',  tint: 'tint-blue',  led: 'blue',  knx: 'Dry (14)' },
+      { name: 'אוורור',ico: 'mode_fan',              color: 'var(--sc-green)', tint: 'tint-green', led: 'green', knx: 'Fan (9)' },
+      { name: 'אוטו',  ico: 'hdr_auto',              color: 'var(--sc-cool)',  tint: 'tint-blue',  led: 'blue',  knx: 'Auto (0)' }
     ],
-    target: 21.5, fanIdx: 0, fans: ['אוטו', 'נמוך', 'בינוני', 'גבוה']
+    target: 22.5, roomTemp: 23.6, fanIdx: 0, fans: ['אוטו', 'נמוך', 'בינוני', 'גבוה'],
+    ecodan: { on: true, heating: true, target: 24.0, roomTemp: 24.5, flowTemp: 39 }
   },
   media: {
-    playing: false, muted: false, fav: true, vol: 65, speakerIdx: 0,
-    speakers: ['סלון · Sonos', 'מטבח · Era', 'מרפסת · Amp', 'כל הבית'],
-    trackIdx: 0, elapsed: 98,
+    playing: false, muted: false, fav: false, vol: 65, zoneIdx: 0, favIdx: -1,
+    zones: [
+      { name: 'סלון',   device: 'Sonos',  id: 'living_room' },
+      { name: 'מטבח',   device: 'WiiM',   id: 'kitchen' },
+      { name: 'פרגולה', device: 'Garden', id: 'garden_2' }
+    ],
+    favorites: [
+      { name: 'גלגלצ',    artist: 'שידור חי · רדיו',  dur: 240 },
+      { name: 'ג׳אז ערב', artist: 'Music Assistant',  dur: 268 },
+      { name: 'צ׳יל שבת', artist: 'Music Assistant',  dur: 252 }
+    ],
+    trackIdx: 0, elapsed: 46,
     tracks: [
-      { title: 'ממעמקים',      artist: 'עידן רייכל',     dur: 234 },
+      { title: 'ממעמקים',      artist: 'עידן רייכל',     dur: 240 },
       { title: 'Instant Crush', artist: 'Daft Punk',      dur: 337 },
       { title: 'עוף גוזל',      artist: 'אריק איינשטיין', dur: 278 },
       { title: 'סיגפו',         artist: 'בית הבובות',     dur: 248 }
     ]
   },
   scenes: [
-    { label: 'בוקר טוב',   ga: '5/0/2', active: false, icon: 'wb_twilight' },
-    { label: 'אירוח',      ga: '5/0/3', active: true,  icon: 'auto_awesome' },
-    { label: 'קולנוע',     ga: '5/0/4', active: false, icon: 'movie' },
-    { label: 'יציאה',      ga: '5/0/5', active: false, icon: 'logout' },
-    { label: 'לילה טוב',   ga: '5/0/6', active: false, icon: 'bedtime' },
-    { label: 'נעילת ניקוי',ga: 'LOCAL', active: false, icon: 'lock', isLock: true },
-    { label: 'שבת',        ga: '5/0/8', active: false, icon: 'star' },
-    { label: 'אבטחה',      ga: '5/0/9', active: false, icon: 'shield' },
+    // Right (0..3)
+    { label: 'מצב לילה',    ga: '5/1/10', active: false, icon: 'bedtime',               action: 'night' },
+    { label: 'יציאה מהבית', ga: '5/1/11', active: false, icon: 'logout',                action: 'away' },
+    { label: 'דוד 60׳',     ga: '4/0/1',  active: false, icon: 'local_fire_department', action: 'boiler60' },
+    { label: 'תאורת חוץ',   ga: '1/3/0',  active: false, icon: 'wb_twilight',           action: 'outdoor' },
+    // Left (4..7) — Cleaning Lock strictly at index 5 (Left1) matching ETS!
+    { label: 'שער כניסה',   ga: '6/0/1',  active: false, icon: 'sensor_door',           action: 'gate' },
+    { label: 'נעילת ניקוי', ga: 'LOCAL',  active: false, icon: 'lock',                  isLock: true },
+    { label: 'אירוח',       ga: '5/0/3',  active: true,  icon: 'auto_awesome',          action: 'host' },
+    { label: 'דלת כניסה',   ga: 'HA',     active: false, icon: 'key',                   action: 'door' },
   ]
 };
 
@@ -1575,14 +1881,23 @@ function lightMaterialIcon(kind, isOn) {
   const map = {
     bulb:    'lightbulb',
     spot:    'wb_incandescent',
+    outdoor: 'wb_twilight',
     shutter: 'blinds',
     curtain: 'curtains',
-    spark:   'auto_awesome',
+    moon:    'bedtime',
     power:   'power_settings_new',
   };
   const glyph = map[kind] || 'lightbulb';
-  const filled = isOn || kind === 'spark';
+  const filled = isOn || kind === 'moon';
   return `<span class="ms${filled ? ' filled' : ''}">${glyph}</span>`;
+}
+
+function groupStats(it) {
+  const total = it.members.length;
+  const onCount = it.members.filter(m => m.on).length;
+  const dimMember = it.members.find(m => m.dim && m.on);
+  const ratioPct = dimMember && onCount === 1 ? dimMember.val : Math.round((onCount / total) * 100);
+  return { onCount, total, anyOn: onCount > 0, ratioPct };
 }
 
 function fmtMmSs(sec) {
@@ -1632,18 +1947,27 @@ function makeKeyBtn(side, idx) {
 function getKeyLedClass(side, idx) {
   if (state.progMode) return 'led-prog';
   if (state.wake === 'sleep') return 'led-sleep';
-  if (document.getElementById('ov-doorbell').classList.contains('show')) return side === 'right' ? 'led-green' : 'led-coral';
+  if (document.getElementById('ov-doorbell').classList.contains('show')) return side === 'right' ? 'led-brass' : 'led-coral';
   if (state.page === 0) {
     const it = state.lights[side === 'right' ? idx : 4 + idx];
     if (!it) return 'led-off';
+    if (it.type === 'group') return groupStats(it).anyOn ? 'led-amber' : 'led-off';
     if (it.type === 'shutter') return it.val > 0 ? 'led-blue' : 'led-off';
     return it.on ? (it.color === 'blue' ? 'led-blue' : 'led-amber') : 'led-off';
   }
   if (state.page === 1) {
+    const isWinterFloor = state.season === 'winter' && !state.winterShowVrf;
+    if (isWinterFloor) {
+      if (side === 'right') return idx === 0 ? (state.climate.ecodan.on ? 'led-coral' : 'led-off') : 'led-off';
+      if (idx === 0) return 'led-coral';
+      if (idx === 1) return 'led-blue';
+      return 'led-off';
+    }
     const m = state.climate.modes[state.climate.modeIdx];
+    const ledColor = state.season === 'winter' ? 'coral' : m.led;
     if (side === 'right') {
       if (!state.climate.power) return 'led-off';
-      if (idx < 2) return `led-${m.led}`;
+      if (idx < 2) return `led-${ledColor}`;
       if (idx === 2) return 'led-blue';
       return state.climate.swing ? 'led-blue' : 'led-off';
     }
@@ -1675,34 +1999,82 @@ function updateLedSlits() {
   }
 }
 
+function toggleLightGroup(idx) {
+  const it = state.lights[idx];
+  if (!it || it.type !== 'group') return;
+  const st = groupStats(it);
+  const turnOn = !st.anyOn;
+  it.members.forEach(m => {
+    m.on = turnOn;
+    if (m.dim && turnOn && m.val === 0) m.val = 75;
+  });
+  logBus('KNX', it.ga, `Group "${it.label}" → ${turnOn ? 'ALL ON' : 'ALL OFF'} (${turnOn ? it.members.length : 0}/${it.members.length})`);
+  renderLights(idx);
+  if (state.activeGroupIdx === idx) renderLightGroupOverlay();
+  renderAmbient();
+  updateLedSlits();
+}
+
+function runNightMode() {
+  // Real Home Night Mode (5/1/10): dims היקפי to 30%, turns off other living/kitchen/dining/outdoor + ACs!
+  state.lights.forEach((it, idx) => {
+    if (it.type === 'group') {
+      it.members.forEach((m, mi) => {
+        if (idx === 0 && mi === 0) { m.on = true; m.val = 30; }
+        else { m.on = false; }
+      });
+    } else if (it.type === 'sw') {
+      it.on = false;
+    }
+  });
+  state.climate.power = false;
+  state.lights[6].on = true;
+  logBus('KNX', '5/1/10 (Night)', 'היקפי 30% · Ground floor & ACs OFF');
+  renderLights(6); renderClimate(); renderAmbient(); updateLedSlits();
+  setTimeout(() => { state.lights[6].on = false; renderLights(); updateLedSlits(); }, 900);
+}
+
 function handleKeyShort(side, idx) {
   if (document.getElementById('ov-doorbell').classList.contains('show')) {
-    if (side === 'right') unlockGate(); else closeOverlays();
+    if (side === 'right') unlockDoorFromBell(); else closeOverlays();
     return;
   }
   closeOverlays();
   if (state.page === 0) {
     const itemIdx = side === 'right' ? idx : 4 + idx;
     const it = state.lights[itemIdx]; if (!it) return;
-    if (it.type === 'dim') {
-      it.on = !it.on; if (it.on && it.val === 0) it.val = 70;
-      logBus('KNX', it.ga, `${it.label}: ${it.on ? it.val + '%' : 'OFF'}`);
+    if (it.type === 'group') {
+      // Physical hardware key toggles entire group in 1 press!
+      toggleLightGroup(itemIdx);
+      return;
     } else if (it.type === 'sw') {
-      it.on = !it.on; logBus('KNX', it.ga, `${it.label}: ${it.on ? 'ON' : 'OFF'}`);
+      it.on = !it.on;
+      logBus('KNX', it.ga, `${it.label}: ${it.on ? 'ON' : 'OFF'}`);
     } else if (it.type === 'shutter') {
       it.val = it.val >= 80 ? 0 : Math.min(100, it.val + 25); it.on = it.val > 0;
       logBus('KNX', it.ga, `${it.label}: ${it.val}%`);
-    } else if (it.type === 'scene') {
-      it.on = true;
-      state.lights[0].on = true; state.lights[0].val = 30;
-      state.lights[1].on = true; state.lights[1].val = 20;
-      state.lights[2].on = true;
-      state.lights[4].val = 100; state.lights[4].on = true;
-      logBus('KNX', it.ga, 'Scene Evening (#1)');
-      setTimeout(() => { it.on = false; renderLights(); renderAmbient(); updateLedSlits(); }, 800);
-    } else if (it.type === 'alloff') { triggerSlap(); return; }
+    } else if (it.type === 'night_scene') {
+      runNightMode();
+      return;
+    } else if (it.type === 'alloff') {
+      triggerSlap();
+      return;
+    }
     renderLights(itemIdx); renderAmbient(); updateLedSlits();
   } else if (state.page === 1) {
+    const isWinterFloor = state.season === 'winter' && !state.winterShowVrf;
+    if (isWinterFloor) {
+      if (side === 'right' && idx === 0) {
+        state.climate.ecodan.on = !state.climate.ecodan.on;
+        logBus('MA/HA', 'climate.ecodan_zone_1', `EcoDan → ${state.climate.ecodan.on ? 'HEAT' : 'OFF'}`);
+        renderClimate(); syncHouseDrawer(); updateLedSlits();
+      } else if (side === 'right' && idx === 1) {
+        setWinterView(true);
+      } else if (side === 'left' && (idx === 0 || idx === 1)) {
+        stepTargetTemp(idx === 0 ? 0.5 : -0.5);
+      }
+      return;
+    }
     if (side === 'right') {
       if (idx === 0) toggleAcPower();
       else if (idx === 1) cycleAcMode();
@@ -1717,7 +2089,7 @@ function handleKeyShort(side, idx) {
     updateLedSlits();
   } else if (state.page === 2) {
     if (side === 'right') {
-      if (idx === 0) togglePlay(); else if (idx === 1) stepTrack(1); else if (idx === 2) stepTrack(-1); else nextSpeaker();
+      if (idx === 0) togglePlay(); else if (idx === 1) stepTrack(1); else if (idx === 2) stepTrack(-1); else nextZone();
     } else {
       if (idx === 0) stepVol(5);
       else if (idx === 1) stepVol(-5);
@@ -1734,9 +2106,22 @@ function handleKeyHold(side, idx) {
   if (state.page === 0) {
     const itemIdx = side === 'right' ? idx : 4 + idx;
     const it = state.lights[itemIdx]; if (!it) return;
-    if (it.type === 'dim') { it.on = true; it.val = (it.val + 10) > 100 ? 10 : it.val + 10; logBus('KNX', it.ga, `${it.label} → ${it.val}%`); renderLights(itemIdx); updateLedSlits(); }
-    else if (it.type === 'shutter') { it.val = (it.val + 10) > 100 ? 0 : it.val + 10; it.on = it.val > 0; logBus('KNX', it.ga, `${it.label} → ${it.val}%`); renderLights(itemIdx); updateLedSlits(); }
-  } else if (state.page === 2 && side === 'left') { if (idx === 0) stepVol(5); if (idx === 1) stepVol(-5); }
+    if (it.type === 'group') {
+      const dm = it.members.find(m => m.dim);
+      if (dm) {
+        dm.on = true;
+        dm.val = (dm.val + 10) > 100 ? 10 : dm.val + 10;
+        logBus('KNX', dm.ga, `${dm.label} → ${dm.val}%`);
+        renderLights(itemIdx); updateLedSlits();
+      }
+    } else if (it.type === 'shutter') {
+      it.val = (it.val + 10) > 100 ? 0 : it.val + 10; it.on = it.val > 0;
+      logBus('KNX', it.ga, `${it.label} → ${it.val}%`);
+      renderLights(itemIdx); updateLedSlits();
+    }
+  } else if (state.page === 2 && side === 'left') {
+    if (idx === 0) stepVol(5); if (idx === 1) stepVol(-5);
+  }
 }
 
 function renderLights(flashIdx = -1) {
@@ -1749,26 +2134,43 @@ function renderLights(flashIdx = -1) {
     [row, 4 + row].forEach((idx, colPos) => {
       const it = state.lights[idx];
       const div = document.createElement('div');
-      const isWarm = it.on && it.color === 'amber';
-      const isBlue = (it.type === 'shutter' && it.val > 0) || (it.on && it.color === 'blue');
+
+      let isWarm = false, isBlue = false, badgeHtml = '', barPct = 0, showBar = false;
+      if (it.type === 'group') {
+        const st = groupStats(it);
+        isWarm = st.anyOn;
+        showBar = st.anyOn;
+        barPct = st.ratioPct;
+        badgeHtml = `<span class="bento-badge clickable" title="לחץ לשליטה במעגלים">${st.onCount}/${st.total}<span class="ms chev">chevron_left</span></span>`;
+      } else if (it.type === 'shutter') {
+        isBlue = it.val > 0;
+        showBar = it.val > 0;
+        barPct = it.val;
+        if (it.val > 0) badgeHtml = `<span class="bento-badge clickable" title="לחץ לכיוון תריס">${it.val}%</span>`;
+      } else {
+        isWarm = it.on && it.color === 'amber';
+        isBlue = it.on && it.color === 'blue';
+      }
+
       div.className = `bento-card ${colPos === 0 ? 'align-r' : 'align-l'} ${isWarm ? 'on-warm' : isBlue ? 'on-blue' : ''} ${flashIdx === idx ? 'flash' : ''}`;
-
-      const pct = it.type === 'dim' && it.on ? `${it.val}%` : (it.type === 'shutter' && it.val > 0 ? `${it.val}%` : '');
-      const canTune = it.type === 'dim' || it.type === 'shutter';
-      const showBar = (it.type === 'dim' && it.on) || (it.type === 'shutter' && it.val > 0);
-
       div.innerHTML = `
         <div class="bento-top">
           <span class="bento-ico">${lightMaterialIcon(it.icon, isWarm || isBlue)}</span>
-          ${pct ? `<span class="bento-pct" title="לחץ לכיוון מדויק">${pct}</span>` : ''}
+          ${badgeHtml}
         </div>
         <div class="bento-lbl">${it.label}</div>
-        ${showBar ? `<div class="bento-bar-track"><div class="bento-bar-fill" style="width:${it.val}%"></div></div>` : ''}`;
+        ${showBar ? `<div class="bento-bar-track"><div class="bento-bar-fill" style="width:${barPct}%"></div></div>` : ''}`;
 
       div.onclick = (e) => {
-        if (canTune && e.target.closest('.bento-pct')) {
+        if (it.type === 'group') {
+          // Touchscreen tap on a group card opens the Light Group Sub-Control Sheet!
+          playClick(1040);
+          openLightGroupOverlay(idx);
+          return;
+        }
+        if (it.type === 'shutter' && e.target.closest('.bento-badge')) {
           playClick(1050);
-          if (it.type === 'dim') openDimmerOverlay(idx); else openShutterOverlay(idx);
+          openShutterOverlay(idx);
           return;
         }
         playClick(860);
@@ -1779,50 +2181,208 @@ function renderLights(flashIdx = -1) {
   }
 }
 
-function renderClimate() {
-  const c = state.climate, m = c.modes[c.modeIdx];
-  const pct = Math.max(0, Math.min(1, (c.target - 16) / 14));
-  const arc = document.getElementById('dial-arc');
-  arc.style.strokeDashoffset = (254.5 * (1 - pct)).toFixed(1);
-  arc.style.stroke = c.power ? m.color : 'var(--sc-off-ico)';
+/* NEW v6: Light Group Sub-Control Overlay */
+function openLightGroupOverlay(idx) {
+  closeOverlays();
+  state.activeGroupIdx = idx;
+  renderLightGroupOverlay();
+  document.getElementById('ov-light-group').classList.add('show');
+}
 
-  // Position circular knob dot cleanly along the 270 deg arc (135 deg -> 405 deg)
-  const deg = 135 + pct * 270;
-  const rad = (deg * Math.PI) / 180;
+function renderLightGroupOverlay() {
+  const it = state.lights[state.activeGroupIdx];
+  if (!it || it.type !== 'group') return;
+  const st = groupStats(it);
+  document.getElementById('ov-lg-title').textContent = it.groupTitle || it.label;
+  const mBtn = document.getElementById('ov-lg-master');
+  mBtn.classList.toggle('on', st.anyOn);
+  mBtn.textContent = st.anyOn ? `הכל · ${st.onCount}/${st.total}` : 'הדלק הכל';
+
+  const list = document.getElementById('ov-lg-list');
+  list.innerHTML = '';
+  it.members.forEach((m, mi) => {
+    const row = document.createElement('div');
+    row.className = `lg-row ${m.on ? 'on' : ''}`;
+    const ico = m.dim ? 'lightbulb' : 'wb_incandescent';
+    const valTxt = m.dim ? (m.on ? `${m.val}%` : 'כבוי') : (m.on ? 'דלוק' : 'כבוי');
+    row.innerHTML = `
+      <div class="lg-row-top">
+        <span class="lg-row-info"><span class="ms${m.on ? ' filled' : ''}">${ico}</span><span>${m.label}</span></span>
+        <span class="lg-row-val">${valTxt}</span>
+      </div>
+      ${m.dim ? `<input type="range" min="0" max="100" value="${m.on ? m.val : 0}" class="lg-slider" />` : ''}`;
+
+    row.onclick = (e) => {
+      if (e.target.classList.contains('lg-slider')) return;
+      playClick(920);
+      m.on = !m.on;
+      if (m.dim && m.on && m.val === 0) m.val = 75;
+      logBus('KNX', m.ga, `${m.label} → ${m.on ? (m.dim ? m.val + '%' : 'ON') : 'OFF'}`);
+      renderLightGroupOverlay(); renderLights(); renderAmbient(); updateLedSlits();
+    };
+    if (m.dim) {
+      const slider = row.querySelector('.lg-slider');
+      slider.addEventListener('click', (e) => e.stopPropagation());
+      slider.addEventListener('input', (e) => {
+        const v = Number(e.target.value);
+        m.val = v;
+        m.on = v > 0;
+        row.classList.toggle('on', m.on);
+        row.querySelector('.lg-row-val').textContent = m.on ? `${m.val}%` : 'כבוי';
+        row.querySelector('.ms').classList.toggle('filled', m.on);
+        const st2 = groupStats(it);
+        mBtn.classList.toggle('on', st2.anyOn);
+        mBtn.textContent = st2.anyOn ? `הכל · ${st2.onCount}/${st2.total}` : 'הדלק הכל';
+        renderLights(); renderAmbient(); updateLedSlits();
+      });
+      slider.addEventListener('change', (e) => {
+        logBus('KNX', m.ga, `${m.label} → ${m.on ? m.val + '%' : 'OFF'}`);
+      });
+    }
+    list.appendChild(row);
+  });
+}
+
+function toggleActiveGroupMaster() {
+  if (state.activeGroupIdx < 0) return;
+  playClick(980);
+  toggleLightGroup(state.activeGroupIdx);
+}
+
+/* Page 1 Climate: Summer VRF vs Winter EcoDan Underfloor + VRF */
+function setSeason(s) {
+  state.season = s;
+  state.winterShowVrf = false;
+  document.getElementById('btn-summer').className = 'ctrl-btn ' + (s === 'summer' ? 'active' : '');
+  document.getElementById('btn-winter').className = 'ctrl-btn ' + (s === 'winter' ? 'active-warm' : '');
+  const roomT = s === 'winter' ? state.climate.ecodan.roomTemp : state.climate.roomTemp;
+  document.getElementById('hdr-room-temp').textContent = `${roomT.toFixed(1)}°`;
+  document.getElementById('sys-temp-val').textContent = `${roomT.toFixed(1)}°`;
+  logBus('MA/HA', 'fenix/salon/house/state', `{"season":"${s}","ecodan_heating":${s === 'winter'}}`);
+  renderClimate(); syncHouseDrawer(); renderAmbient(); updateLedSlits();
+}
+
+function setWinterView(showVrf) {
+  playClick(960);
+  state.winterShowVrf = showVrf;
+  renderClimate(); updateLedSlits();
+}
+
+function renderClimate() {
+  const c = state.climate;
+  const isWinter = state.season === 'winter';
+  const showFloor = isWinter && !state.winterShowVrf;
+
+  document.getElementById('clm-summer-title').style.display = isWinter ? 'none' : 'inline-block';
+  document.getElementById('clm-winter-switch').classList.toggle('show', isWinter);
+  document.getElementById('wseg-floor').classList.toggle('active', !state.winterShowVrf);
+  document.getElementById('wseg-vrf').classList.toggle('active', state.winterShowVrf);
+
+  const arc = document.getElementById('dial-arc');
   const knob = document.getElementById('dial-knob');
+  const modeRow = document.getElementById('clm-mode-row');
+
+  if (showFloor) {
+    const ec = c.ecodan;
+    const pct = Math.max(0, Math.min(1, (ec.target - 16) / 14));
+    const accent = ec.on ? 'var(--sc-heat)' : 'var(--sc-off-ico)';
+    arc.style.strokeDashoffset = (254.5 * (1 - pct)).toFixed(1);
+    arc.style.stroke = accent;
+    const rad = ((135 + pct * 270) * Math.PI) / 180;
+    knob.setAttribute('cx', (66 + 54 * Math.cos(rad)).toFixed(1));
+    knob.setAttribute('cy', (66 + 54 * Math.sin(rad)).toFixed(1));
+    knob.style.fill = accent;
+
+    modeRow.style.color = accent;
+    document.getElementById('clm-mode-ico').textContent = 'local_fire_department';
+    document.getElementById('clm-mode-lbl').textContent = ec.on ? 'רצפתי EcoDan' : 'כבוי';
+    document.getElementById('clm-target').textContent = `${ec.target.toFixed(1)}°`;
+    document.getElementById('clm-room-sub').textContent = `בחדר ${ec.roomTemp.toFixed(1)}°`;
+    document.getElementById('clm-foot-txt').textContent = '';
+    const fp = document.getElementById('clm-flow-pill');
+    fp.textContent = `מים ${ec.flowTemp}°`;
+    fp.classList.add('show');
+
+    document.getElementById('rc-pwr').className = 'pill-btn ' + (ec.on ? 'tint-coral' : '');
+    document.getElementById('rc-mode').className = 'pill-btn ink-coral';
+    document.getElementById('rc-mode-ico').textContent = 'ac_unit';
+    document.getElementById('rc-mode-txt').textContent = 'מזגן';
+    document.getElementById('rc-fan').className = 'pill-btn';
+    document.getElementById('rc-swing').className = 'pill-btn s8-only';
+    document.getElementById('rc-quiet').className = 'pill-btn';
+    document.getElementById('rc-turbo').className = 'pill-btn s8-only';
+    return;
+  }
+
+  // Summer VRF OR Winter VRF Heat Boost
+  const m = isWinter
+    ? { name: 'חימום VRF', ico: 'local_fire_department', color: 'var(--sc-heat)', tint: 'tint-coral', led: 'coral' }
+    : c.modes[c.modeIdx];
+  const pct = Math.max(0, Math.min(1, (c.target - 16) / 14));
+  const accent = c.power ? m.color : 'var(--sc-off-ico)';
+  arc.style.strokeDashoffset = (254.5 * (1 - pct)).toFixed(1);
+  arc.style.stroke = accent;
+  const rad = ((135 + pct * 270) * Math.PI) / 180;
   knob.setAttribute('cx', (66 + 54 * Math.cos(rad)).toFixed(1));
   knob.setAttribute('cy', (66 + 54 * Math.sin(rad)).toFixed(1));
-  knob.style.fill = c.power ? m.color : 'var(--sc-off-ico)';
+  knob.style.fill = accent;
 
-  const row = document.getElementById('clm-mode-row');
-  row.style.color = c.power ? m.color : 'var(--sc-off-ico)';
+  modeRow.style.color = accent;
   document.getElementById('clm-mode-ico').textContent = m.ico;
   document.getElementById('clm-mode-lbl').textContent = c.power ? (c.quiet ? `${m.name} · שקט` : m.name) : 'כבוי';
   document.getElementById('clm-target').textContent = `${c.target.toFixed(1)}°`;
-  document.getElementById('clm-fan-txt').textContent = c.fans[c.fanIdx];
+  document.getElementById('clm-room-sub').textContent = `בחדר ${c.roomTemp.toFixed(1)}°`;
+  document.getElementById('clm-foot-txt').textContent = `${c.fans[c.fanIdx]} · לחות 48%`;
+  document.getElementById('clm-flow-pill').classList.remove('show');
 
   document.getElementById('rc-pwr').className = 'pill-btn ' + (c.power ? m.tint : '');
-  document.getElementById('rc-mode').className = 'pill-btn ' + (c.power ? `ink-${m.led === 'blue' ? 'blue' : m.led === 'coral' ? 'coral' : 'text'}` : '');
+  document.getElementById('rc-mode').className = 'pill-btn ' + (c.power ? (isWinter ? 'ink-coral' : 'ink-blue') : '');
   document.getElementById('rc-mode-ico').textContent = m.ico;
+  document.getElementById('rc-mode-txt').textContent = 'מצב';
   document.getElementById('rc-fan').className = 'pill-btn ' + (c.power ? 'ink-blue' : '');
   document.getElementById('rc-swing').className = 'pill-btn s8-only ' + (c.power && c.swing ? 'tint-blue' : '');
   document.getElementById('rc-quiet').className = 'pill-btn ' + (c.quiet ? 'tint-amber' : '');
   document.getElementById('rc-turbo').className = 'pill-btn s8-only ' + (c.power && c.turbo ? 'tint-coral' : '');
 }
-function stepTargetTemp(d) { state.climate.power = true; state.climate.target = Math.max(16, Math.min(30, +(state.climate.target + d).toFixed(1))); logBus('KNX', '3/0/1', `Setpoint → ${state.climate.target.toFixed(1)}°C`); renderClimate(); }
+
+function stepTargetTemp(d) {
+  if (state.season === 'winter' && !state.winterShowVrf) {
+    state.climate.ecodan.on = true;
+    state.climate.ecodan.target = Math.max(18, Math.min(28, +(state.climate.ecodan.target + d).toFixed(1)));
+    logBus('MA/HA', 'climate.ecodan_zone_1', `Target → ${state.climate.ecodan.target.toFixed(1)}°C`);
+    renderClimate(); syncHouseDrawer();
+    return;
+  }
+  state.climate.power = true;
+  state.climate.target = Math.max(16, Math.min(30, +(state.climate.target + d).toFixed(1)));
+  logBus('KNX', '3/0/1', `VRF Setpoint → ${state.climate.target.toFixed(1)}°C`);
+  renderClimate();
+}
 function toggleAcPower() { state.climate.power = !state.climate.power; logBus('KNX', '3/0/0', `VRF → ${state.climate.power ? 'ON' : 'OFF'}`); renderClimate(); updateLedSlits(); }
 function cycleAcMode() { state.climate.power = true; state.climate.modeIdx = (state.climate.modeIdx + 1) % state.climate.modes.length; logBus('KNX', '3/0/2', `Mode → ${state.climate.modes[state.climate.modeIdx].knx}`); renderClimate(); }
 function cycleFan() { state.climate.power = true; state.climate.fanIdx = (state.climate.fanIdx + 1) % state.climate.fans.length; logBus('KNX', '3/0/3', `Fan → ${state.climate.fans[state.climate.fanIdx]}`); renderClimate(); }
 
+/* Page 2 Media: Zone Switcher + Favorites + Brass-Gold Progress Bar */
+function currentMediaTrack() {
+  const m = state.media;
+  if (m.favIdx >= 0) {
+    const f = m.favorites[m.favIdx];
+    return { title: f.name, artist: f.artist, dur: f.dur };
+  }
+  return m.tracks[m.trackIdx];
+}
+
 function renderMedia() {
-  const m = state.media, tr = m.tracks[m.trackIdx];
+  const m = state.media, z = m.zones[m.zoneIdx], tr = currentMediaTrack();
   const pct = Math.min(100, Math.round((m.elapsed / tr.dur) * 100));
-  document.getElementById('ma-speaker').textContent = m.speakers[m.speakerIdx];
+  const rem = Math.max(0, tr.dur - m.elapsed);
+  document.getElementById('ma-zone-lbl').textContent = `${z.name} ▾`;
   document.getElementById('ma-title').textContent = tr.title;
-  document.getElementById('ma-artist').textContent = tr.artist;
+  document.getElementById('ma-artist').textContent = `${tr.artist} · ${z.device}`;
   document.getElementById('ma-progress-fill').style.width = `${pct}%`;
+  document.getElementById('ma-progress-thumb').style.left = `${pct}%`;
   document.getElementById('ma-elapsed').textContent = fmtMmSs(m.elapsed);
-  document.getElementById('ma-duration').textContent = fmtMmSs(tr.dur);
+  document.getElementById('ma-remaining').textContent = `-${fmtMmSs(rem)}`;
   document.getElementById('ma-art').classList.toggle('playing', m.playing);
   document.getElementById('ma-disc-ico').textContent = m.playing ? 'music_note' : 'play_arrow';
   document.getElementById('ma-vol-fill').style.width = `${m.muted ? 0 : m.vol}%`;
@@ -1834,12 +2394,48 @@ function renderMedia() {
   document.getElementById('rm-fav').className = 'pill-btn s8-only ' + (m.fav ? 'tint-coral' : '');
   renderAmbient();
 }
-function togglePlay() { state.media.playing = !state.media.playing; logBus('MA/HA', 'fenix/salon/media/cmd', `{"action":"${state.media.playing ? 'play' : 'pause'}","value":0}`); renderMedia(); updateLedSlits(); }
-function stepTrack(d) { state.media.trackIdx = (state.media.trackIdx + d + state.media.tracks.length) % state.media.tracks.length; state.media.elapsed = 0; state.media.playing = true; logBus('MA/HA', 'fenix/salon/media/cmd', `{"action":"${d > 0 ? 'next' : 'previous'}","value":0}`); renderMedia(); updateLedSlits(); }
-function stepVol(d) { state.media.muted = false; state.media.vol = Math.max(0, Math.min(100, state.media.vol + d)); logBus('MA/HA', 'fenix/salon/media/cmd', `{"action":"volume_set","value":${state.media.vol}}`); renderMedia(); updateLedSlits(); }
-function toggleMute() { state.media.muted = !state.media.muted; logBus('MA/HA', 'fenix/salon/media/cmd', `{"action":"mute_toggle","value":${state.media.muted ? 1 : 0}}`); renderMedia(); updateLedSlits(); }
-function nextSpeaker() { state.media.speakerIdx = (state.media.speakerIdx + 1) % state.media.speakers.length; logBus('MA/HA', 'fenix/salon/media/cmd', `{"action":"next_speaker","value":${state.media.speakerIdx}}`); renderMedia(); }
+function togglePlay() {
+  state.media.playing = !state.media.playing;
+  const z = state.media.zones[state.media.zoneIdx];
+  logBus('MA/HA', 'fenix/salon/media/cmd', `{"action":"${state.media.playing ? 'play' : 'pause'}","zone":"${z.id}"}`);
+  renderMedia(); updateLedSlits();
+}
+function stepTrack(d) {
+  state.media.favIdx = -1;
+  state.media.trackIdx = (state.media.trackIdx + d + state.media.tracks.length) % state.media.tracks.length;
+  state.media.elapsed = 0; state.media.playing = true;
+  logBus('MA/HA', 'fenix/salon/media/cmd', `{"action":"${d > 0 ? 'next' : 'previous'}","value":0}`);
+  renderMedia(); updateLedSlits();
+}
+function stepVol(d) {
+  state.media.muted = false;
+  state.media.vol = Math.max(0, Math.min(100, state.media.vol + d));
+  logBus('MA/HA', 'fenix/salon/media/cmd', `{"action":"volume_set","value":${state.media.vol}}`);
+  renderMedia(); updateLedSlits();
+}
+function toggleMute() {
+  state.media.muted = !state.media.muted;
+  logBus('MA/HA', 'fenix/salon/media/cmd', `{"action":"mute_toggle","value":${state.media.muted ? 1 : 0}}`);
+  renderMedia(); updateLedSlits();
+}
+function nextZone() {
+  playClick(980);
+  state.media.zoneIdx = (state.media.zoneIdx + 1) % state.media.zones.length;
+  const z = state.media.zones[state.media.zoneIdx];
+  logBus('MA/HA', 'fenix/salon/media/cmd', `{"action":"select_zone","zone":"${z.id}"}`);
+  renderMedia();
+}
+function cycleFavorite() {
+  playClick(1040);
+  state.media.favIdx = (state.media.favIdx + 1) % state.media.favorites.length;
+  state.media.elapsed = 0;
+  state.media.playing = true;
+  const f = state.media.favorites[state.media.favIdx];
+  logBus('MA/HA', 'fenix/salon/media/cmd', `{"action":"favorite","index":${state.media.favIdx},"name":"${f.name}"}`);
+  renderMedia(); updateLedSlits();
+}
 
+/* Page 3 Scenes */
 function renderScenes() {
   const grid = document.getElementById('grid-scenes');
   const perSide = state.keys / 2;
@@ -1850,7 +2446,7 @@ function renderScenes() {
       const sc = state.scenes[idx];
       const div = document.createElement('div');
       div.className = `bento-card ${colPos === 0 ? 'align-r' : 'align-l'} ${sc.active ? 'on-warm' : ''}`;
-      const filled = sc.active || sc.icon === 'bedtime' || sc.icon === 'star' || sc.icon === 'auto_awesome';
+      const filled = sc.active || sc.icon === 'bedtime' || sc.icon === 'auto_awesome' || sc.icon === 'local_fire_department';
       div.innerHTML = `
         <div class="bento-top"><span class="bento-ico"><span class="ms${filled ? ' filled' : ''}">${sc.icon}</span></span></div>
         <div class="bento-lbl">${sc.label}</div>`;
@@ -1861,32 +2457,86 @@ function renderScenes() {
 }
 function activateScene(idx) {
   const sc = state.scenes[idx];
-  if (sc && sc.isLock) { startCleaningLock(); return; }
+  if (!sc) return;
+  if (sc.isLock) { startCleaningLock(); return; }
   state.scenes.forEach((s, i) => s.active = (i === idx));
-  logBus('KNX', sc.ga, `Scene "${sc.label}"`);
+  if (sc.action === 'night') {
+    runNightMode();
+  } else if (sc.action === 'away') {
+    state.doorLocked = true;
+    state.climate.power = false;
+    state.lights.forEach(it => {
+      if (it.type === 'group') it.members.forEach(m => m.on = false);
+      else if (it.type === 'sw') it.on = false;
+    });
+    logBus('KNX', sc.ga, 'Away: Lights+ACs OFF · lock.home LOCKED');
+    renderLights(); renderClimate(); syncHouseDrawer(); renderAmbient();
+  } else if (sc.action === 'boiler60') {
+    state.boilerOn = true; state.boilerMin = 60;
+    logBus('KNX', '4/0/1 (Boiler)', 'ON (60m timer)');
+    syncHouseDrawer(); renderAmbient();
+  } else if (sc.action === 'outdoor') {
+    toggleLightGroup(3);
+  } else if (sc.action === 'gate') {
+    unlockGate();
+  } else if (sc.action === 'door') {
+    toggleFrontLock();
+  } else {
+    logBus('KNX', sc.ga, `Scene "${sc.label}"`);
+  }
   renderScenes(); updateLedSlits();
 }
 
+/* Ambient Hero + Double-Tap Play/Pause */
 function renderAmbient() {
-  const activeLights = state.lights.filter((l, idx) => {
-    const perSide = state.keys / 2;
-    const row = idx < 4 ? idx : idx - 4;
-    return row < perSide && (l.type === 'dim' || l.type === 'sw') && l.on;
-  }).length;
-  document.getElementById('amb-lights-cnt').textContent = String(activeLights);
+  const isWinter = state.season === 'winter';
+  document.getElementById('amb-indoor-temp').textContent = `${(isWinter ? state.climate.ecodan.roomTemp : state.climate.roomTemp).toFixed(1)}°`;
+  document.getElementById('amb-indoor-ico').style.color = isWinter ? '#F07148' : '#56A6FF';
+
+  document.getElementById('amb-lock-ico').textContent = state.doorLocked ? 'lock' : 'lock_open';
+  document.getElementById('amb-lock-ico').style.color = state.doorLocked ? '#22C97D' : '#E8624D';
+  document.getElementById('amb-lock-txt').textContent = state.doorLocked ? 'נעולה' : 'פתוחה';
   document.getElementById('amb-boiler-pill').style.display = state.boilerOn ? 'inline-flex' : 'none';
   document.getElementById('amb-power-txt').textContent = `${state.powerKw.toFixed(1)} kW`;
 
-  const tr = state.media.tracks[state.media.trackIdx];
+  const tr = currentMediaTrack(), z = state.media.zones[state.media.zoneIdx];
   const pct = Math.min(100, Math.round((state.media.elapsed / tr.dur) * 100));
   document.getElementById('amb-np-title').textContent = tr.title;
-  document.getElementById('amb-np-artist').textContent = tr.artist;
+  document.getElementById('amb-np-artist').textContent = `${tr.artist} · ${z.device}`;
   document.getElementById('amb-np-fill').style.width = `${pct}%`;
 
   const playing = state.media.playing;
   document.getElementById('amb-glance-idle').style.display = playing ? 'none' : 'flex';
   document.getElementById('amb-now-playing').style.display = playing ? 'flex' : 'none';
 }
+
+(function bindAmbientDoubleTap() {
+  const amb = document.getElementById('st-ambient');
+  let lastTap = 0, wakeTimer = null, toastTimer = null;
+  amb.addEventListener('click', (e) => {
+    if (e.target.closest('#amb-glance-card')) return;
+    const now = Date.now();
+    if (now - lastTap < 400) {
+      // Double-tap anywhere on Ambient Hero -> instant Play/Pause on active zone!
+      clearTimeout(wakeTimer);
+      lastTap = 0;
+      playClick(1120);
+      togglePlay();
+      const z = state.media.zones[state.media.zoneIdx];
+      const toast = document.getElementById('amb-dt-toast');
+      toast.textContent = state.media.playing ? `▶ מנגן · ${z.name}` : `⏸ מושהה · ${z.name}`;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 950);
+    } else {
+      lastTap = now;
+      clearTimeout(wakeTimer);
+      wakeTimer = setTimeout(() => {
+        if (state.wake === 'ambient') setWakeMode('active');
+      }, 270);
+    }
+  });
+})();
 
 function onAmbientBottomClick(e) {
   e.stopPropagation();
@@ -1899,11 +2549,13 @@ function onAmbientBottomClick(e) {
   }
 }
 
+/* Overlays */
 function closeOverlays() {
-  ['ov-dimmer', 'ov-shutter', 'ov-doorbell', 'ov-house', 'ov-sys'].forEach(id => {
+  ['ov-light-group', 'ov-shutter', 'ov-doorbell', 'ov-house', 'ov-sys'].forEach(id => {
     document.getElementById(id).classList.remove('show');
   });
   state.activeOverlayIdx = -1;
+  state.activeGroupIdx = -1;
   updateLedSlits();
 }
 
@@ -1917,30 +2569,47 @@ function openHouseDrawer() {
 
 function syncHouseDrawer() {
   document.getElementById('hs-power-val').textContent = state.powerKw.toFixed(1);
+
+  const lc = document.getElementById('hs-lock-card');
+  lc.classList.toggle('locked', state.doorLocked);
+  lc.classList.toggle('unlocked', !state.doorLocked);
+  document.getElementById('hs-lock-ico').textContent = state.doorLocked ? 'lock' : 'lock_open';
+  document.getElementById('hs-lock-sub').textContent = state.doorLocked ? 'נעולה' : 'פתוחה';
+
   const bc = document.getElementById('hs-boiler-card');
-  bc.classList.toggle('on', state.boilerOn);
-  document.getElementById('hs-boiler-sub').textContent = state.boilerOn ? `דלוק · ${state.boilerMin} דק׳` : 'כבוי';
+  bc.classList.toggle('boiler-on', state.boilerOn);
+  document.getElementById('hs-boiler-sub').textContent = state.boilerOn ? `פעיל · ${state.boilerMin}׳` : 'כבוי';
   document.getElementById('ftr-boiler-ico').classList.toggle('on', state.boilerOn);
-  const labels = { home: 'מופעל בבית', night: 'מופעל לילה', away: 'מופעל יציאה' };
-  document.getElementById('hs-sec-status').textContent = labels[state.securityMode] || 'מופעל בבית';
-  ['home', 'night', 'away'].forEach(m => {
-    document.getElementById(`sec-${m}`).classList.toggle('active', state.securityMode === m);
-  });
+
+  const ep = document.getElementById('hs-ecodan-pill');
+  const isWinter = state.season === 'winter';
+  ep.classList.toggle('winter-active', isWinter && state.climate.ecodan.on);
+  document.getElementById('hs-ecodan-val').textContent = isWinter
+    ? (state.climate.ecodan.on ? `${state.climate.ecodan.target.toFixed(1)}° · מים ${state.climate.ecodan.flowTemp}°` : 'כבוי')
+    : 'מצב קיץ';
+}
+
+function toggleFrontLock() {
+  playClick(1040);
+  state.doorLocked = !state.doorLocked;
+  syncHouseDrawer(); renderAmbient();
+  logBus('MA/HA', 'fenix/salon/lock/cmd', `{"action":"${state.doorLocked ? 'lock' : 'unlock'}","entity":"lock.home"}`);
 }
 
 function toggleBoiler() {
   playClick(980);
   state.boilerOn = !state.boilerOn;
-  syncHouseDrawer();
-  renderAmbient();
-  logBus('KNX', '4/0/1 (Boiler)', state.boilerOn ? 'ON' : 'OFF');
+  syncHouseDrawer(); renderAmbient();
+  logBus('KNX', '4/0/1 (switch.boiler)', state.boilerOn ? `ON (${state.boilerMin}m)` : 'OFF');
 }
 
-function setSecurityMode(mode) {
-  playClick(1020);
-  state.securityMode = mode;
-  syncHouseDrawer();
-  logBus('MA/HA', 'fenix/salon/security/cmd', `{"mode":"${mode}"}`);
+function openEcoDanFromDrawer() {
+  playClick(940);
+  if (state.season !== 'winter') setSeason('winter');
+  state.winterShowVrf = false;
+  closeOverlays();
+  goPage(1, 1);
+  renderClimate();
 }
 
 function openSystemInfo() {
@@ -1962,25 +2631,10 @@ function syncSystemInfo() {
 function toggleProgMode() {
   playClick(1180);
   state.progMode = !state.progMode;
-  syncSystemInfo();
-  updateLedSlits();
+  syncSystemInfo(); updateLedSlits();
   logBus('KNX', '1.1.12 (ProgMode)', state.progMode ? 'ON — Ready for ETS6' : 'OFF');
 }
 
-function openDimmerOverlay(idx) {
-  closeOverlays(); state.activeOverlayIdx = idx;
-  document.getElementById('ov-dim-title').textContent = state.lights[idx].label;
-  syncDimmerOverlay();
-  document.getElementById('ov-dimmer').classList.add('show');
-}
-function syncDimmerOverlay() {
-  const it = state.lights[state.activeOverlayIdx]; if (!it) return;
-  const pct = it.on ? it.val : 0;
-  document.getElementById('dim-pillar-fill').style.height = `${pct}%`;
-  document.getElementById('ov-dim-pct').textContent = `${pct}%`;
-  document.getElementById('cct-thumb').style.top = `${Math.round(Math.max(0, Math.min(1, (6500 - (it.kelvin || 3000)) / 3800)) * 92)}%`;
-  document.getElementById('ov-dim-kelvin').textContent = `${it.kelvin || 3000}K`;
-}
 function openShutterOverlay(idx) {
   closeOverlays(); state.activeOverlayIdx = idx;
   document.getElementById('ov-sh-title').textContent = state.lights[idx].label;
@@ -1998,18 +2652,42 @@ function setActiveShutter(val) {
   syncShutterOverlay(); renderLights(); updateLedSlits();
   logBus('KNX', it.ga, `${it.label} → ${val}%`);
 }
+
 function triggerDoorbell() {
   if (state.wake !== 'active') setWakeMode('active');
   closeOverlays(); playChime();
+  state.doorbellMicMuted = false;
+  syncDoorbellMic();
   document.getElementById('ov-doorbell').classList.add('show');
   logBus('MA/HA', 'fenix/salon/doorbell/event', '{"active":true}');
   updateLedSlits();
 }
-function unlockGate() {
+function toggleDoorbellMic() {
+  playClick(920);
+  state.doorbellMicMuted = !state.doorbellMicMuted;
+  syncDoorbellMic();
+  logBus('MA/HA', 'doorbell.mic', state.doorbellMicMuted ? 'MUTED' : 'LIVE');
+}
+function syncDoorbellMic() {
+  const btn = document.getElementById('db-mic-btn');
+  btn.classList.toggle('muted', state.doorbellMicMuted);
+  document.getElementById('db-mic-ico').textContent = state.doorbellMicMuted ? 'mic_off' : 'mic';
+  document.getElementById('db-mic-txt').textContent = state.doorbellMicMuted ? 'מיקרופון מושתק' : 'השתק מיקרופון';
+  document.getElementById('db-mic-badge').classList.toggle('show', state.doorbellMicMuted);
+}
+function unlockDoorFromBell() {
   playClick(1200);
+  state.doorLocked = false;
+  syncHouseDrawer(); renderAmbient();
+  logBus('MA/HA', 'fenix/salon/lock/cmd', '{"action":"unlock","entity":"lock.home"}');
+  closeOverlays();
+}
+function unlockGate() {
+  playClick(1160);
   logBus('KNX', '6/0/1 (Gate)', 'OPEN PULSE');
   closeOverlays();
 }
+
 function startCleaningLock() {
   closeOverlays();
   let sec = 15;
@@ -2038,7 +2716,7 @@ function goPage(newPage, dir = 1) {
   newEl.style.transition = 'none'; newEl.classList.remove('exit-left', 'exit-right', 'active');
   newEl.style.transform = `translateX(${dir > 0 ? 240 : -240}px)`; void newEl.offsetWidth;
   newEl.style.transition = ''; newEl.style.transform = ''; newEl.classList.add('active');
-  setTimeout(() => oldEl.classList.remove('exit-left', 'exit-right'), 260);
+  setTimeout(() => oldEl.classList.remove('exit-left', 'exit-right'), 240);
   state.page = newPage;
   document.getElementById('ftr-page-lbl').textContent = PAGE_SUBS[newPage];
   document.getElementById('cap-page').textContent = `${newPage + 1} / 4`;
@@ -2103,8 +2781,11 @@ function setWakeMode(mode) {
 function gestureSwipe(d) { playClick(1240); logBus('SENSOR', 'APDS-9960', 'Swipe → Page Flip'); goPage(state.page + d, d); }
 function triggerSlap() {
   playClick(420); closeOverlays(); if (state.wake !== 'active') setWakeMode('active');
-  state.lights.forEach(it => { if (it.type === 'dim' || it.type === 'sw') it.on = false; });
-  renderLights(); renderAmbient(); updateLedSlits(); logBus('KNX', '1/0/0 (Slap)', 'Living Room All OFF');
+  state.lights.forEach(it => {
+    if (it.type === 'group') it.members.forEach(m => m.on = false);
+    else if (it.type === 'sw') it.on = false;
+  });
+  renderLights(); renderAmbient(); updateLedSlits(); logBus('KNX', '1/0/0 (Slap)', 'Floor All OFF');
   const el = document.getElementById('st-slap'); el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 1350);
 }
 function togglePitchMode() { document.body.classList.toggle('pitch-mode'); }
@@ -2136,13 +2817,11 @@ function bindVerticalScrub(el, onRatio) {
   el.addEventListener('pointermove', (e) => { if (down) handle(e); });
   el.addEventListener('pointerup', () => { down = false; });
 }
-bindVerticalScrub(document.getElementById('dim-pillar'), (r) => { const it = state.lights[state.activeOverlayIdx]; if (!it) return; const pct = Math.round((1 - r) * 100); it.val = pct; it.on = pct > 0; syncDimmerOverlay(); renderLights(); renderAmbient(); updateLedSlits(); });
-bindVerticalScrub(document.getElementById('cct-pillar'), (r) => { const it = state.lights[state.activeOverlayIdx]; if (!it) return; it.kelvin = Math.round((6500 - r * 3800) / 100) * 100; syncDimmerOverlay(); });
 bindVerticalScrub(document.getElementById('shutter-window'), (r) => { const it = state.lights[state.activeOverlayIdx]; if (!it) return; const pct = Math.round(r * 100); it.val = pct; it.on = pct > 0; syncShutterOverlay(); renderLights(); updateLedSlits(); });
 
 document.getElementById('page-pill').addEventListener('click', () => { playClick(1120); goPage(state.page + 1, 1); });
 document.getElementById('climate-dial').addEventListener('click', (e) => { const r = e.currentTarget.getBoundingClientRect(); stepTargetTemp((e.clientX - r.left) > r.width / 2 ? 0.5 : -0.5); playClick(880); });
-document.getElementById('ma-scrub').addEventListener('click', (e) => { const r = e.currentTarget.getBoundingClientRect(); state.media.elapsed = Math.round(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * state.media.tracks[state.media.trackIdx].dur); renderMedia(); });
+document.getElementById('ma-scrub').addEventListener('click', (e) => { const r = e.currentTarget.getBoundingClientRect(); state.media.elapsed = Math.round(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * currentMediaTrack().dur); renderMedia(); });
 document.getElementById('ma-vol-bar').addEventListener('click', (e) => { const r = e.currentTarget.getBoundingClientRect(); state.media.muted = false; state.media.vol = Math.round(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * 100); renderMedia(); });
 
 function syncClock() {
@@ -2150,12 +2829,12 @@ function syncClock() {
   const hhmm = now.toTimeString().slice(0, 5);
   document.getElementById('amb-clock').textContent = hhmm;
   document.getElementById('hdr-clock').textContent = hhmm;
-  const pyDay = (now.getDay() + 6) % 7; // Mon=0..Sun=6 matching HEBREW_DAYS
+  const pyDay = (now.getDay() + 6) % 7;
   document.getElementById('amb-date').textContent = `${HEBREW_DAYS[pyDay]} · ${now.getDate()} ${HEBREW_MONTHS[now.getMonth()]}`;
 }
 setInterval(() => {
   if (state.media.playing) {
-    state.media.elapsed = (state.media.elapsed + 1) % state.media.tracks[state.media.trackIdx].dur;
+    state.media.elapsed = (state.media.elapsed + 1) % currentMediaTrack().dur;
     renderMedia();
   }
   syncClock();
@@ -2165,8 +2844,8 @@ syncClock();
 if (new URLSearchParams(location.search).get('pitch') === '1') document.body.classList.add('pitch-mode');
 
 buildPhysicalKeys(); renderLights(); renderClimate(); renderMedia(); renderScenes(); renderPageDots(); syncHouseDrawer(); syncSystemInfo(); renderAmbient();
-logBus('KNX', '1.1.12 (FENIX S8)', 'NCN5121 online · Native UTF-8 Hebrew');
-logBus('MA/HA', 'MQTT Sync', 'media + weather + house/state ready');
+logBus('KNX', '1.1.12 (FENIX v6)', 'NCN5121 online · Group Keys + Touch Sub-Controls');
+logBus('MA/HA', 'MQTT Sync', 'Sonos/WiiM + EcoDan + lock.home + Shelly 3EM ready');
 </script>
 </body>
 </html>
