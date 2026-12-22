@@ -1197,6 +1197,14 @@
   .ctrl-btn.accent-bell { border-color: rgba(200, 155, 60, 0.55); color: #a87b1e; }
   .ctrl-btn.accent-bell:hover { background: rgba(200, 155, 60, 0.12); }
   .lux-slider { width: 100%; accent-color: var(--accent); cursor: pointer; }
+  .steps-input-row { display: flex; gap: 6px; align-items: center; direction: ltr; }
+  .steps-input {
+    flex: 1; padding: 5.5px 9px; border-radius: 8px;
+    border: 1px solid var(--panel-border); background: transparent; color: var(--panel-text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11.5px; outline: none;
+  }
+  .steps-input:focus { border-color: var(--accent); }
   .bus-log {
     background: #0c1015; color: #c9d1d9; border-radius: 9px; padding: 8px 10px; height: 108px; overflow-y: auto;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10.5px; line-height: 1.48; direction: ltr; text-align: left;
@@ -1548,11 +1556,12 @@
                   <span id="ov-sh-title">ויטרינה</span>
                   <button class="ov-close" onclick="closeOverlays()"><span class="ms">close</span></button>
                 </div>
-                <div class="shutter-window" id="shutter-window"><div class="shutter-curtain" id="shutter-curtain" style="height:35%"></div></div>
-                <div class="ov-footer-val">
-                  <span>סגירה <strong id="ov-sh-pct">35%</strong></span>
-                  <span style="cursor:pointer;color:var(--sc-blue);font-weight:600" onclick="setActiveShutter(0)">פתח</span>
-                  <span style="cursor:pointer;color:var(--sc-blue);font-weight:600" onclick="setActiveShutter(100)">סגור</span>
+                <div class="shutter-window" id="shutter-window"><div class="shutter-curtain" id="shutter-curtain" style="height:30%"></div></div>
+                <div class="ov-footer-val" id="ov-sh-stops">
+                  <span>סגירה <strong id="ov-sh-pct">30%</strong></span>
+                  <span style="cursor:pointer;color:var(--sc-blue);font-weight:600" onclick="setActiveShutter(0)">0%</span>
+                  <span style="cursor:pointer;color:var(--sc-blue);font-weight:600" onclick="setActiveShutter(30)">30%</span>
+                  <span style="cursor:pointer;color:var(--sc-blue);font-weight:600" onclick="setActiveShutter(100)">100%</span>
                 </div>
               </div>
 
@@ -1716,6 +1725,19 @@
     </div>
 
     <div class="sb-section">
+      <div class="sb-label"><span>שלבי תריס</span><span id="cover-steps-lbl" style="direction:ltr">0 / 30 / 100%</span></div>
+      <div class="btn-row">
+        <button class="ctrl-btn active" id="cs-p0" onclick="applyCoverSteps('0, 30, 100', true)" style="direction:ltr">0 / 30 / 100%</button>
+        <button class="ctrl-btn" id="cs-p1" onclick="applyCoverSteps('0, 50, 100', true)" style="direction:ltr">0 / 50 / 100%</button>
+        <button class="ctrl-btn" id="cs-p2" onclick="applyCoverSteps('0, 25, 50, 75, 100', true)" style="direction:ltr">0 / 25 / 50 / 75 / 100%</button>
+      </div>
+      <div class="steps-input-row">
+        <input type="text" class="steps-input" id="cover-steps-input" value="0, 30, 100" placeholder="e.g. 0, 20, 60, 100" />
+        <button class="ctrl-btn" style="flex:0;min-width:52px" onclick="applyCoverSteps(document.getElementById('cover-steps-input').value, true)">החל</button>
+      </div>
+    </div>
+
+    <div class="sb-section">
       <div class="sb-label"><span>חיישנים ומחוות</span><span>Sensors</span></div>
       <div class="btn-row">
         <button class="ctrl-btn" id="wk-sleep" onclick="setWakeMode('sleep')">חדר ריק</button>
@@ -1754,6 +1776,7 @@ const state = {
   doorbellMicMuted: false,
   progMode: false,
   lux: 320,
+  coverSteps: [0, 30, 100],
   lights: [
     // Right column (0..3)
     {
@@ -1783,7 +1806,7 @@ const state = {
       ]
     },
     // Left column (4..7)
-    { label: 'ויטרינה',    ga: '2/1/1', type: 'shutter',     icon: 'shutter', on: true,  val: 35, color: 'blue' },
+    { label: 'ויטרינה',    ga: '2/1/1', type: 'shutter',     icon: 'shutter', on: true,  val: 30, color: 'blue' },
     { label: 'תריס עליון', ga: '2/1/2', type: 'shutter',     icon: 'curtain', on: false, val: 0,  color: 'blue' },
     { label: 'מצב לילה',   ga: '5/1/10',type: 'night_scene', icon: 'moon',    on: false, val: 0,  color: 'amber' },
     { label: 'כיבוי קומה', ga: '1/0/0', type: 'alloff',      icon: 'power',   on: false, val: 0,  color: 'blue' },
@@ -1898,6 +1921,47 @@ function groupStats(it) {
   const dimMember = it.members.find(m => m.dim && m.on);
   const ratioPct = dimMember && onCount === 1 ? dimMember.val : Math.round((onCount / total) * 100);
   return { onCount, total, anyOn: onCount > 0, ratioPct };
+}
+
+function parseCoverSteps(str) {
+  const tokens = String(str || '').split(/[\s,/]+/).filter(Boolean);
+  const uniq = new Set();
+  for (const tok of tokens) {
+    const n = Number(tok);
+    if (!Number.isFinite(n)) continue;
+    uniq.add(Math.max(0, Math.min(100, Math.round(n))));
+  }
+  const sorted = Array.from(uniq).sort((a, b) => a - b).slice(0, 6);
+  return sorted.length >= 2 ? sorted : [0, 30, 100];
+}
+
+function nextCoverStep(currentPct, steps = state.coverSteps) {
+  const list = (Array.isArray(steps) && steps.length >= 2) ? steps : [0, 30, 100];
+  for (const s of list) {
+    if (s > currentPct) return s;
+  }
+  return list[0];
+}
+
+function applyCoverSteps(rawStr, emitLog = false) {
+  const parsed = parseCoverSteps(rawStr);
+  state.coverSteps = parsed;
+  const csv = parsed.join(', ');
+  const slashLbl = parsed.join(' / ') + '%';
+  document.getElementById('cover-steps-lbl').textContent = slashLbl;
+  document.getElementById('cover-steps-input').value = csv;
+  const presets = ['0, 30, 100', '0, 50, 100', '0, 25, 50, 75, 100'];
+  presets.forEach((p, idx) => {
+    const btn = document.getElementById(`cs-p${idx}`);
+    if (btn) btn.classList.toggle('active', csv === p);
+  });
+  if (state.activeOverlayIdx >= 0 && state.lights[state.activeOverlayIdx] && state.lights[state.activeOverlayIdx].type === 'shutter') {
+    syncShutterOverlay();
+  }
+  if (emitLog) {
+    playClick(980);
+    logBus('MA/HA', 'fenix/salon/config/set', `{"cover_steps":[${parsed.join(',')}]}`);
+  }
 }
 
 function fmtMmSs(sec) {
@@ -2051,8 +2115,9 @@ function handleKeyShort(side, idx) {
       it.on = !it.on;
       logBus('KNX', it.ga, `${it.label}: ${it.on ? 'ON' : 'OFF'}`);
     } else if (it.type === 'shutter') {
-      it.val = it.val >= 80 ? 0 : Math.min(100, it.val + 25); it.on = it.val > 0;
-      logBus('KNX', it.ga, `${it.label}: ${it.val}%`);
+      it.val = nextCoverStep(it.val, state.coverSteps);
+      it.on = it.val > 0;
+      logBus('KNX', it.ga, `${it.label} → ${it.val}% (DPT 5.001)`);
     } else if (it.type === 'night_scene') {
       runNightMode();
       return;
@@ -2644,13 +2709,17 @@ function openShutterOverlay(idx) {
 function syncShutterOverlay() {
   const it = state.lights[state.activeOverlayIdx]; if (!it) return;
   document.getElementById('shutter-curtain').style.height = `${it.val}%`;
-  document.getElementById('ov-sh-pct').textContent = `${it.val}%`;
+  const stopsEl = document.getElementById('ov-sh-stops');
+  const chips = state.coverSteps.map(s =>
+    `<span style="cursor:pointer;color:var(--sc-blue);font-weight:600" onclick="setActiveShutter(${s})">${s}%</span>`
+  ).join('');
+  stopsEl.innerHTML = `<span>סגירה <strong id="ov-sh-pct">${it.val}%</strong></span>${chips}`;
 }
 function setActiveShutter(val) {
   const it = state.lights[state.activeOverlayIdx]; if (!it) return;
   it.val = val; it.on = val > 0;
   syncShutterOverlay(); renderLights(); updateLedSlits();
-  logBus('KNX', it.ga, `${it.label} → ${val}%`);
+  logBus('KNX', it.ga, `${it.label} → ${val}% (DPT 5.001)`);
 }
 
 function triggerDoorbell() {
@@ -2841,8 +2910,16 @@ setInterval(() => {
 }, 1000);
 syncClock();
 
+document.getElementById('cover-steps-input').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { e.preventDefault(); applyCoverSteps(e.target.value, true); }
+});
+document.getElementById('cover-steps-input').addEventListener('blur', (e) => {
+  applyCoverSteps(e.target.value, false);
+});
+
 if (new URLSearchParams(location.search).get('pitch') === '1') document.body.classList.add('pitch-mode');
 
+applyCoverSteps('0, 30, 100', false);
 buildPhysicalKeys(); renderLights(); renderClimate(); renderMedia(); renderScenes(); renderPageDots(); syncHouseDrawer(); syncSystemInfo(); renderAmbient();
 logBus('KNX', '1.1.12 (FENIX v6)', 'NCN5121 online · Group Keys + Touch Sub-Controls');
 logBus('MA/HA', 'MQTT Sync', 'Sonos/WiiM + EcoDan + lock.home + Shelly 3EM ready');
